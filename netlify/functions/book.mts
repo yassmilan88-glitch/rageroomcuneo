@@ -16,6 +16,7 @@ import {
   isReservedSlot,
   isSlotInPast,
   isValidExtras,
+  overlapsAny,
   slotEndTime,
   slotTimesFor,
   totalCentsFor,
@@ -26,6 +27,7 @@ import {
   claimSlot,
   confirmAndNotify,
   countHeldBookingsWithNote,
+  heldSessionsFor,
   publicView,
   publicViewWithPromo,
   releaseBooking,
@@ -76,13 +78,17 @@ export default async (req: Request) => {
   if (dateRejection) return badRequest(dateRejection);
   if (!slotTimesFor(date).includes(time)) return badRequest("Fascia oraria non valida.");
   if (isSlotInPast(date, time)) return badRequest("Questa fascia oraria è già passata.");
-  if (isReservedSlot(date, time)) return badRequest(`Alle ${time} è già occupato. Scegli un altro orario.`, 409);
 
   if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) {
     return badRequest(`Potete essere da 1 a ${MAX_PEOPLE} persone.`);
   }
   if (!pkg) return badRequest("Scegli il pacchetto: Light, Plus, Pro o Ultra.");
   if (!isValidExtras(extras)) return badRequest("Extra non validi.");
+  // Durata della sessione: con 10 minuti prima e 20 dopo decide se l'orario è libero.
+  const sessionMinutes = pkg.minutes + extras.minutes;
+  if (isReservedSlot(date, time, sessionMinutes)) {
+    return badRequest(`Alle ${time} è già occupato. Scegli un altro orario.`, 409);
+  }
 
   if (name.length < 2 || name.length > 80) return badRequest("Inserisci il tuo nome e cognome.");
   if (phone.replace(/\D/g, "").length < 8) return badRequest("Inserisci un numero di telefono valido.");
@@ -143,8 +149,15 @@ export default async (req: Request) => {
 
   // La stanza si assegna da sola in base a quanti siete: la prima libera tra quelle adatte.
   let saved: BookingRow | null = null;
+  let blockedByMargins = false;
   try {
     for (const roomId of candidateRoomsFor(people)) {
+      // La stanza deve restare libera anche 10 minuti prima e 20 minuti dopo la sessione.
+      const before = await heldSessionsFor(date, roomId);
+      if (overlapsAny(time, sessionMinutes, before.filter((other) => other.time !== time))) {
+        blockedByMargins = true;
+        continue;
+      }
       saved = await claimSlot({
         slotDate: date,
         slotTime: time,
@@ -163,14 +176,29 @@ export default async (req: Request) => {
         publicToken: randomUUID(),
         holdExpiresAt: new Date(Date.now() + HOLD_MINUTES * 60_000),
       });
-      if (saved) break;
+      if (!saved) continue;
+      // Due prenotazioni arrivate insieme: resta valida la prima, l'altra libera la stanza.
+      const claimed = saved;
+      const after = await heldSessionsFor(date, roomId);
+      if (overlapsAny(time, sessionMinutes, after.filter((other) => other.id < claimed.id))) {
+        await releaseBooking(claimed.id);
+        saved = null;
+        blockedByMargins = true;
+        continue;
+      }
+      break;
     }
   } catch (error) {
     console.error("Errore salvataggio prenotazione", error);
     return badRequest("Non è stato possibile salvare la prenotazione. Riprova o scrivici su WhatsApp.", 500);
   }
   if (!saved) {
-    return badRequest(`Alle ${time} è appena stato prenotato tutto. Scegli un altro orario.`, 409);
+    return badRequest(
+      blockedByMargins && extras.minutes
+        ? `Alle ${time}, con i minuti in più, la stanza non è libera. Scegli un altro orario o togli i minuti extra.`
+        : `Alle ${time} è appena stato prenotato tutto. Scegli un altro orario.`,
+      409,
+    );
   }
 
   const room = getRoom(saved.room);

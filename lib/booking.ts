@@ -5,14 +5,17 @@
  */
 
 /**
- * Le sessioni durano 15 minuti (Light 10 minuti, dentro la stessa fascia).
- * Tra una fascia e l'altra restano 25 minuti per
- * vestizione, pulizia e ricarica della stanza, ed eventuali 5 minuti extra.
+ * Le sessioni durano 15 minuti (Light 10 minuti). Ogni prenotazione tiene la
+ * stanza impegnata anche 10 minuti prima e 20 minuti dopo, per accoglienza,
+ * vestizione, pulizia e ricarica della stanza.
  */
 export const SESSION_MINUTES = 15;
-export const TURNAROUND_MINUTES = 25;
-/** Una sessione parte ogni 40 minuti. */
-export const SLOT_STEP_MINUTES = SESSION_MINUTES + TURNAROUND_MINUTES;
+/** Minuti in cui la stanza resta impegnata prima (accoglienza, vestizione) e dopo (pulizia) ogni sessione. */
+export const BUFFER_BEFORE_MINUTES = 10;
+export const BUFFER_AFTER_MINUTES = 20;
+export const TURNAROUND_MINUTES = BUFFER_BEFORE_MINUTES + BUFFER_AFTER_MINUTES;
+/** Una sessione parte ogni 45 minuti: 10 prima + 15 di sessione + 20 dopo. */
+export const SLOT_STEP_MINUTES = BUFFER_BEFORE_MINUTES + SESSION_MINUTES + BUFFER_AFTER_MINUTES;
 
 /** Apertura alle 14:00 in tutti i giorni lavorativi. */
 export const OPENING_MINUTES = 14 * 60;
@@ -84,8 +87,43 @@ export const RESERVED_SLOTS: Record<string, string[]> = {
 /** Giorni già completi: tutti gli orari risultano occupati. */
 export const FULL_DATES: string[] = ["2026-12-27"];
 
-export function isReservedSlot(date: string, time: string): boolean {
-  return FULL_DATES.includes(date) || (RESERVED_SLOTS[date] ?? []).includes(time);
+/** Una sessione già occupata: orario di inizio e durata in minuti (pacchetto + extra). */
+export interface HeldSession {
+  time: string;
+  minutes: number;
+}
+
+/** Durata di una prenotazione: minuti del pacchetto più gli eventuali minuti extra. */
+export function bookingMinutes(packageId: string, extraMinutes = 0): number {
+  return (getPackage(packageId)?.minutes ?? SESSION_MINUTES) + (extraMinutes || 0);
+}
+
+/** Minuti in cui la stanza è impegnata: da 10 minuti prima dell'inizio a 20 minuti dopo la fine. */
+export function busyRange(time: string, minutes: number): [number, number] | null {
+  const start = minutesFromTime(time);
+  if (start === null) return null;
+  return [start - BUFFER_BEFORE_MINUTES, start + minutes + BUFFER_AFTER_MINUTES];
+}
+
+/** Vero se una sessione di `minutes` minuti alle `time` si sovrappone, margini compresi, a una di `sessions`. */
+export function overlapsAny(time: string, minutes: number, sessions: HeldSession[]): boolean {
+  const range = busyRange(time, minutes);
+  if (!range) return true;
+  return sessions.some((session) => {
+    const other = busyRange(session.time, session.minutes);
+    return other !== null && range[0] < other[1] && other[0] < range[1];
+  });
+}
+
+/**
+ * Vero se l'orario è bloccato da una prenotazione presa fuori dal sito (vale per
+ * tutte le stanze, con gli stessi margini di una sessione da 15 minuti) o se il
+ * giorno è già completo.
+ */
+export function isReservedSlot(date: string, time: string, minutes: number = SESSION_MINUTES): boolean {
+  if (FULL_DATES.includes(date)) return true;
+  const reserved = (RESERVED_SLOTS[date] ?? []).map((start) => ({ time: start, minutes: SESSION_MINUTES }));
+  return overlapsAny(time, minutes, reserved);
 }
 
 export function priceMultiplierFor(date: string): number {
@@ -313,8 +351,8 @@ export function closingTimeFor(date: string): string {
 
 /**
  * Tutti gli orari di inizio possibili nella giornata indicata.
- * Una fascia ogni 40 minuti (15 min di sessione + 25 min di cambio stanza).
- * Mer–Ven: 14:00 … 21:20. Sab–Dom: 14:00 … 23:20. Lun e Mar: nessuno.
+ * Una fascia ogni 45 minuti (10 min prima + 15 min di sessione + 20 min dopo).
+ * Mer–Ven: 14:00 … 21:30. Sab–Dom: 14:00 … 23:45. Lun e Mar: nessuno.
  */
 export function slotTimesFor(date: string): string[] {
   if (!isOpenDay(date)) return [];

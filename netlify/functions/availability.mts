@@ -16,9 +16,14 @@ import {
   LATE_WEEKDAYS,
   OPENING_HOURS_LABEL,
   OPEN_WEEKDAYS,
+  BUFFER_AFTER_MINUTES,
+  BUFFER_BEFORE_MINUTES,
   ROOMS,
   SESSION_MINUTES,
+  SLOT_STEP_MINUTES,
   TURNAROUND_MINUTES,
+  type HeldSession,
+  bookingMinutes,
   closingTimeFor,
   dateRejectionReason,
   firstBookableDate,
@@ -28,6 +33,7 @@ import {
   isReservedSlot,
   isSlotInPast,
   lastBookableDate,
+  overlapsAny,
   slotEndTime,
   slotTimesFor,
 } from "../../lib/booking.js";
@@ -46,6 +52,9 @@ export default async (req: Request) => {
   const base = {
     sessionMinutes: SESSION_MINUTES,
     turnaroundMinutes: TURNAROUND_MINUTES,
+    bufferBeforeMinutes: BUFFER_BEFORE_MINUTES,
+    bufferAfterMinutes: BUFFER_AFTER_MINUTES,
+    slotStepMinutes: SLOT_STEP_MINUTES,
     rooms: ROOMS,
     firstBookableDate: firstBookableDate(),
     firstOpenDate: firstOpenBookableDate(),
@@ -73,11 +82,17 @@ export default async (req: Request) => {
     if (!isValidDate(from) || !isValidDate(to) || to < from || addDays(from, 45) < to) {
       return Response.json({ ...base, error: "Intervallo non valido." }, { status: 400 });
     }
-    const rows: { slotDate: string; slotTime: string; room: string }[] = [];
+    const rows: { slotDate: string; slotTime: string; room: string; package: string; extraMinutes: number }[] = [];
     try {
       rows.push(
         ...(await db
-          .select({ slotDate: bookings.slotDate, slotTime: bookings.slotTime, room: bookings.room })
+          .select({
+            slotDate: bookings.slotDate,
+            slotTime: bookings.slotTime,
+            room: bookings.room,
+            package: bookings.package,
+            extraMinutes: bookings.extraMinutes,
+          })
           .from(bookings)
           .where(and(gte(bookings.slotDate, from), lte(bookings.slotDate, to), isSlotHeld))),
       );
@@ -85,13 +100,24 @@ export default async (req: Request) => {
       console.error("Errore lettura disponibilità del mese", error);
       return Response.json({ ...base, error: "Disponibilità non leggibile ora." }, { status: 503 });
     }
-    const taken = new Set(rows.map((row) => `${row.slotDate}|${row.slotTime}|${row.room}`));
+    // Prenotazioni per giorno e stanza: ognuna occupa anche 10 minuti prima e 20 dopo.
+    const held = new Map<string, HeldSession[]>();
+    for (const row of rows) {
+      const key = `${row.slotDate}|${row.room}`;
+      if (!held.has(key)) held.set(key, []);
+      held.get(key)!.push({ time: row.slotTime, minutes: bookingMinutes(row.package, row.extraMinutes) });
+    }
     const days: Record<string, { slots: number; free: Record<string, number> }> = {};
     for (let day = from; day <= to; day = addDays(day, 1)) {
       if (dateRejectionReason(day)) continue;
       const times = slotTimesFor(day).filter((time) => !isSlotInPast(day, time));
       const free: Record<string, number> = {};
-      for (const room of ROOMS) free[room.id] = times.filter((time) => !isReservedSlot(day, time) && !taken.has(`${day}|${time}|${room.id}`)).length;
+      for (const room of ROOMS) {
+        const sessions = held.get(`${day}|${room.id}`) ?? [];
+        free[room.id] = times.filter(
+          (time) => !isReservedSlot(day, time) && !overlapsAny(time, SESSION_MINUTES, sessions),
+        ).length;
+      }
       days[day] = { slots: slotTimesFor(day).length, free };
     }
     return Response.json({ ...base, from, to, days }, { headers: { "Cache-Control": "no-store" } });
@@ -118,10 +144,23 @@ export default async (req: Request) => {
     });
   }
 
-  const taken: { slotTime: string; room: string }[] = [];
+  // Durata della sessione richiesta (pacchetto + minuti extra): con i margini prima e dopo
+  // decide quali orari restano liberi.
+  const requestedMinutes = Number(params.get("minutes"));
+  const minutes =
+    Number.isInteger(requestedMinutes) && requestedMinutes >= 5 && requestedMinutes <= 60
+      ? requestedMinutes
+      : SESSION_MINUTES;
+
+  const taken: { slotTime: string; room: string; package: string; extraMinutes: number }[] = [];
   try {
     const rows = await db
-      .select({ slotTime: bookings.slotTime, room: bookings.room })
+      .select({
+        slotTime: bookings.slotTime,
+        room: bookings.room,
+        package: bookings.package,
+        extraMinutes: bookings.extraMinutes,
+      })
       .from(bookings)
       .where(
         and(
@@ -148,18 +187,22 @@ export default async (req: Request) => {
     );
   }
 
-  const takenKeys = new Set(taken.map((row) => `${row.slotTime}|${row.room}`));
+  const heldByRoom: Record<string, HeldSession[]> = {};
+  for (const room of ROOMS) heldByRoom[room.id] = [];
+  for (const row of taken) {
+    heldByRoom[row.room]?.push({ time: row.slotTime, minutes: bookingMinutes(row.package, row.extraMinutes) });
+  }
 
   const slots = slotTimes.map((time) => {
     const past = isSlotInPast(requestedDate, time);
-    const reserved = isReservedSlot(requestedDate, time);
+    const reserved = isReservedSlot(requestedDate, time, minutes);
     const rooms: Record<string, boolean> = {};
     for (const room of ROOMS) {
-      rooms[room.id] = !past && !reserved && !takenKeys.has(`${time}|${room.id}`);
+      rooms[room.id] = !past && !reserved && !overlapsAny(time, minutes, heldByRoom[room.id]);
     }
     return {
       time,
-      end: slotEndTime(time),
+      end: slotEndTime(time, minutes),
       past,
       rooms,
       available: Object.values(rooms).some(Boolean),

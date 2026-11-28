@@ -1017,14 +1017,17 @@
   });
   $('bwPkgs').addEventListener('click', function (ev) {
     var b = ev.target.closest('.bk-pkg'); if (!b) return;
+    var before = sessionMinutes();
     state.pkg = b.getAttribute('data-pkg');
     renderChoice();
+    if (state.date && sessionMinutes() !== before) loadSlots();
   });
   $('bwMinutes').addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
     var m = +b.getAttribute('data-m');
     state.minutes = state.minutes === m ? 0 : m;
     renderChoice();
+    if (state.date) loadSlots();
   });
   $('bwBigMinus').addEventListener('click', function () { if (state.big > 0) { state.big--; renderChoice(); } });
   $('bwBigPlus').addEventListener('click', function () { if (state.big < BIG_MAX) { state.big++; renderChoice(); } });
@@ -1158,11 +1161,13 @@
     slotsEl.appendChild(grid);
     if (!anyFree) { var note = document.createElement('div'); note.className = 'bk-empty'; note.style.marginTop = '12px'; note.textContent = 'Tutto pieno per questo giorno: scegli un\'altra data.'; slotsEl.appendChild(note); }
   }
+  /* Durata della sessione scelta (pacchetto + minuti extra): decide quali orari sono liberi. */
+  function sessionMinutes() { return (PACKAGES[state.pkg].minutes || 15) + state.minutes; }
   function loadSlots() {
     if (!state.date) return renderSlots();
     var day = state.date;
     state.loading = true; renderSlots();
-    fetch(API_SLOTS + '?date=' + encodeURIComponent(day), { headers: { Accept: 'application/json' } })
+    fetch(API_SLOTS + '?date=' + encodeURIComponent(day) + '&minutes=' + sessionMinutes(), { headers: { Accept: 'application/json' } })
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (r) {
         if (day !== state.date) return;

@@ -9,6 +9,7 @@ import { bookings } from "../db/schema.js";
 import {
   DEFAULT_PACKAGE,
   SESSION_MINUTES,
+  bookingMinutes,
   depositCentsFor,
   extrasLabel,
   formatDateIt,
@@ -36,6 +37,23 @@ const isSlotReleased = sql`(
   ${bookings.status} = 'cancelled'
   OR (${bookings.status} = 'pending' AND ${bookings.holdExpiresAt} IS NOT NULL AND ${bookings.holdExpiresAt} <= now())
 )`;
+
+/** Prenotazioni che occupano ancora la stanza nel giorno indicato, con la loro durata. */
+export async function heldSessionsFor(
+  date: string,
+  room: string,
+): Promise<{ id: number; time: string; minutes: number }[]> {
+  const rows = await db
+    .select({
+      id: bookings.id,
+      slotTime: bookings.slotTime,
+      package: bookings.package,
+      extraMinutes: bookings.extraMinutes,
+    })
+    .from(bookings)
+    .where(and(eq(bookings.slotDate, date), eq(bookings.room, room), isSlotHeld));
+  return rows.map((row) => ({ id: row.id, time: row.slotTime, minutes: bookingMinutes(row.package, row.extraMinutes) }));
+}
 
 export interface NewBooking {
   slotDate: string;
