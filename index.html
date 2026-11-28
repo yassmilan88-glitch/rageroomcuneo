@@ -1147,8 +1147,7 @@
   function liveText(item) {
     var day = '<b>' + dayLabel(item.date) + '</b>';
     if (item.live >= 2) return '<b>' + item.live + ' persone</b> stanno guardando ' + day + ' in questo momento';
-    if (item.live === 1) return '<b>Un\'altra persona</b> sta guardando ' + day + ' in questo momento';
-    return '<b>' + item.day + ' persone</b> hanno guardato ' + day + ' nelle ultime 24 ore';
+    return '<b>Un\'altra persona</b> sta guardando ' + day + ' in questo momento';
   }
   function showLive() {
     if (!liveItems.length) { liveEl.hidden = true; return; }
@@ -1168,7 +1167,7 @@
       .then(function (data) {
         if (!data || !data.dates) return;
         liveItems = data.dates.filter(function (it) {
-          return /^\d{4}-\d{2}-\d{2}$/.test(it.date) && (it.live >= 1 || it.day >= 2) && isOpenDate(it.date) &&
+          return /^\d{4}-\d{2}-\d{2}$/.test(it.date) && it.live >= 1 && isOpenDate(it.date) &&
             (!state.firstOpen || (it.date >= state.firstOpen && it.date <= state.last)) && dayStatus(it.date) !== 'full';
         });
         // Se il giorno scelto interessa anche ad altri, lo mostriamo per primo.
