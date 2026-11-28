@@ -14,8 +14,12 @@ export const SESSION_MINUTES = 15;
 export const BUFFER_BEFORE_MINUTES = 10;
 export const BUFFER_AFTER_MINUTES = 20;
 export const TURNAROUND_MINUTES = BUFFER_BEFORE_MINUTES + BUFFER_AFTER_MINUTES;
-/** Una sessione parte ogni 45 minuti: 10 prima + 15 di sessione + 20 dopo. */
-export const SLOT_STEP_MINUTES = BUFFER_BEFORE_MINUTES + SESSION_MINUTES + BUFFER_AFTER_MINUTES;
+/**
+ * Gli orari di inizio si propongono ogni 15 minuti. Sono le prenotazioni a
+ * togliere gli orari vicini: ogni prenotazione occupa la stanza da 10 minuti
+ * prima a 20 minuti dopo la sessione.
+ */
+export const SLOT_STEP_MINUTES = 15;
 
 /** Apertura alle 14:00 in tutti i giorni lavorativi. */
 export const OPENING_MINUTES = 14 * 60;
@@ -350,9 +354,9 @@ export function closingTimeFor(date: string): string {
 }
 
 /**
- * Tutti gli orari di inizio possibili nella giornata indicata.
- * Una fascia ogni 45 minuti (10 min prima + 15 min di sessione + 20 min dopo).
- * Mer–Ven: 14:00 … 21:30. Sab–Dom: 14:00 … 23:45. Lun e Mar: nessuno.
+ * Tutti gli orari di inizio possibili nella giornata indicata, ogni 15 minuti.
+ * Mer–Ven: 14:00 … 21:45. Sab–Dom: 14:00 … 23:45. Lun e Mar: nessuno.
+ * Quelli troppo vicini a una prenotazione li esclude il controllo dei margini.
  */
 export function slotTimesFor(date: string): string[] {
   if (!isOpenDay(date)) return [];
