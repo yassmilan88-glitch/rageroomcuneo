@@ -415,9 +415,9 @@
   .bk-day-skel{ min-height:56px; border-radius:12px; background:var(--panel); animation:bkPulse 1.2s ease-in-out infinite; }
   .bk-link{ display:inline-block; background:none; border:none; padding:0; margin-top:14px; color:var(--yellow); font:inherit; font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; }
   /* Banner "altre persone stanno guardando": numeri veri presi da /api/interesse. */
-  .bk-live{ display:flex; align-items:center; gap:10px; max-width:560px; margin-bottom:14px; padding:11px 14px; border-radius:0 10px 10px 0; border-left:3px solid var(--pink); background:rgba(255,46,110,0.08); font-size:14px; color:var(--text); transition:opacity .35s ease; }
-  .bk-live b{ color:var(--pink); font-weight:800; }
-  .bk-live i{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--pink); animation:bkPulse 1.6s ease-in-out infinite; }
+  .bk-live{ display:flex; align-items:center; gap:8px; width:fit-content; max-width:560px; margin-bottom:12px; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:12.5px; line-height:1.35; color:var(--dim); transition:opacity .35s ease; }
+  .bk-live b{ color:var(--text); font-weight:700; }
+  .bk-live i{ flex:none; width:6px; height:6px; border-radius:50%; background:var(--pink); animation:bkPulse 1.6s ease-in-out infinite; }
   .bk-live.fade{ opacity:0; }
   @media (prefers-reduced-motion: reduce){ .bk-live, .bk-live i{ transition:none; animation:none; } }
   .bk-hint{ color:var(--dim); font-size:13px; margin-top:12px; }
