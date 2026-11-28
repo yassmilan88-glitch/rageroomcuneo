@@ -414,6 +414,12 @@
   .busy-key{ margin-right:6px; vertical-align:1px; }
   .bk-day-skel{ min-height:56px; border-radius:12px; background:var(--panel); animation:bkPulse 1.2s ease-in-out infinite; }
   .bk-link{ display:inline-block; background:none; border:none; padding:0; margin-top:14px; color:var(--yellow); font:inherit; font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; }
+  /* Banner "altre persone stanno guardando": numeri veri presi da /api/interesse. */
+  .bk-live{ display:flex; align-items:center; gap:10px; max-width:560px; margin-bottom:14px; padding:11px 14px; border-radius:0 10px 10px 0; border-left:3px solid var(--pink); background:rgba(255,46,110,0.08); font-size:14px; color:var(--text); transition:opacity .35s ease; }
+  .bk-live b{ color:var(--pink); font-weight:800; }
+  .bk-live i{ flex:none; width:8px; height:8px; border-radius:50%; background:var(--pink); animation:bkPulse 1.6s ease-in-out infinite; }
+  .bk-live.fade{ opacity:0; }
+  @media (prefers-reduced-motion: reduce){ .bk-live, .bk-live i{ transition:none; animation:none; } }
   .bk-hint{ color:var(--dim); font-size:13px; margin-top:12px; }
   .bk-hint .x2t{ color:var(--yellow); font-weight:700; }
 
@@ -692,6 +698,7 @@
       <!-- 3. Giorno -->
       <div class="bk-block" id="bkDayBlock">
         <div class="bk-label"><span class="bk-n">3</span>Giorno</div>
+        <p class="bk-live" id="bkLive" hidden><i aria-hidden="true"></i><span id="bkLiveText"></span></p>
         <div class="bk-days" id="bkDays" aria-live="polite"></div>
         <button type="button" class="bk-link" id="bkMoreDays" hidden>Altre settimane</button>
         <p class="bk-hint" id="bkDayHint">Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiuso</p>
@@ -1114,6 +1121,7 @@
     timeBlock.hidden = false;
     $('bkTimeDay').textContent = '· ' + dayLabel(state.date);
     loadSlots();
+    recordView(state.date);
     reveal(timeBlock);
   });
   function clearDate() {
@@ -1121,6 +1129,63 @@
     clearTime();
     timeBlock.hidden = true;
   }
+
+  /* ---------- Chi altro sta guardando i giorni: numeri veri da /api/interesse, niente valori inventati ---------- */
+  var API_INTEREST = '/api/interesse';
+  var visitor = (function () {
+    var v = '';
+    try { v = localStorage.getItem('rr_v') || ''; } catch (e) {}
+    if (!/^[a-z0-9]{8,40}$/i.test(v)) {
+      v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      try { localStorage.setItem('rr_v', v); } catch (e) {}
+    }
+    return v;
+  })();
+  var liveEl = $('bkLive'), liveTextEl = $('bkLiveText'), liveItems = [], liveIndex = 0;
+  function liveText(item) {
+    var day = '<b>' + dayLabel(item.date) + '</b>';
+    if (item.live >= 2) return '<b>' + item.live + ' persone</b> stanno guardando ' + day + ' in questo momento';
+    if (item.live === 1) return '<b>Un\'altra persona</b> sta guardando ' + day + ' in questo momento';
+    return '<b>' + item.day + ' persone</b> hanno guardato ' + day + ' nelle ultime 24 ore';
+  }
+  function showLive() {
+    if (!liveItems.length) { liveEl.hidden = true; return; }
+    liveIndex = liveIndex % liveItems.length;
+    liveTextEl.innerHTML = liveText(liveItems[liveIndex]);
+    liveEl.hidden = false;
+  }
+  function rotateLive() {
+    if (liveItems.length < 2) return;
+    liveEl.classList.add('fade');
+    setTimeout(function () { liveIndex++; showLive(); liveEl.classList.remove('fade'); }, 350);
+  }
+  function loadLive() {
+    if (document.hidden) return;
+    fetch(API_INTEREST + '?v=' + visitor, { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.dates) return;
+        liveItems = data.dates.filter(function (it) {
+          return /^\d{4}-\d{2}-\d{2}$/.test(it.date) && (it.live >= 1 || it.day >= 2) && isOpenDate(it.date) &&
+            (!state.firstOpen || (it.date >= state.firstOpen && it.date <= state.last)) && dayStatus(it.date) !== 'full';
+        });
+        // Se il giorno scelto interessa anche ad altri, lo mostriamo per primo.
+        if (state.date) liveItems.sort(function (a, b) { return (b.date === state.date) - (a.date === state.date); });
+        showLive();
+      })
+      .catch(function () {});
+  }
+  function recordView(date) {
+    try {
+      fetch(API_INTEREST, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ v: visitor, date: date }), keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  setInterval(rotateLive, 5000);
+  setInterval(loadLive, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) loadLive(); });
 
   /* ---------- 4: orario ---------- */
   function slotAt(time) { for (var i = 0; i < state.slots.length; i++) if (state.slots[i].time === time) return state.slots[i]; return null; }
@@ -1364,6 +1429,7 @@
       if (cfg.extraOpenDates) state.extraOpenDates = cfg.extraOpenDates;
       renderDays();
       loadDays();
+      loadLive();
     })
     .catch(function () {
       daysEl.textContent = '';

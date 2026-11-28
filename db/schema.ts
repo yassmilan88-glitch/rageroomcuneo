@@ -43,3 +43,21 @@ export const bookings = pgTable(
   ],
 );
 
+/**
+ * Giorni guardati nel calendario: servono a mostrare quante altre persone stanno
+ * guardando una data. Solo un codice casuale del browser, nessun dato personale;
+ * le righe più vecchie di qualche giorno vengono cancellate.
+ */
+export const dateViews = pgTable(
+  "date_views",
+  {
+    id: serial().primaryKey(),
+    // Codice casuale generato dal browser del visitatore
+    visitor: text().notNull(),
+    // Giorno guardato, formato YYYY-MM-DD
+    slotDate: text("slot_date").notNull(),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("date_views_viewed_at_idx").on(table.viewedAt)],
+);
+
