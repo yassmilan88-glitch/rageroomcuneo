@@ -4,7 +4,6 @@ import {
   BOOKING_LIVE,
   HOLD_MINUTES,
   MAX_PEOPLE,
-  SESSION_MINUTES,
   candidateRoomsFor,
   dateRejectionReason,
   discountNoteMarker,
@@ -82,7 +81,7 @@ export default async (req: Request) => {
   if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) {
     return badRequest(`Potete essere da 1 a ${MAX_PEOPLE} persone.`);
   }
-  if (!pkg) return badRequest("Scegli il pacchetto: Base, Plus o Extreme.");
+  if (!pkg) return badRequest("Scegli il pacchetto: Light, Base, Plus o Extreme.");
   if (!isValidExtras(extras)) return badRequest("Extra non validi.");
 
   if (name.length < 2 || name.length > 80) return badRequest("Inserisci il tuo nome e cognome.");
@@ -180,7 +179,7 @@ export default async (req: Request) => {
     `${room?.name ?? saved.room} · Pacchetto ${pkg.name}${extrasText ? ` · ${extrasText}` : ""}` +
     (discount ? ` · Sconto ${discount.percent}%` : "");
   const dateLabel = formatDateIt(date);
-  const end = slotEndTime(time, SESSION_MINUTES + extras.minutes);
+  const end = slotEndTime(time, pkg.minutes + extras.minutes);
 
   // Niente da pagare online (buono che copre tutto, o pagamenti non configurati):
   // si conferma subito.

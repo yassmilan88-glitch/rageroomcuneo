@@ -5,8 +5,8 @@
  */
 
 /**
- * Ogni sessione dura 15 minuti, qualunque sia il pacchetto (i pacchetti
- * cambiano solo gli oggetti). Tra una fascia e l'altra restano 25 minuti per
+ * Le sessioni durano 15 minuti (Light 10 minuti, dentro la stessa fascia).
+ * Tra una fascia e l'altra restano 25 minuti per
  * vestizione, pulizia e ricarica della stanza, ed eventuali 5 minuti extra.
  */
 export const SESSION_MINUTES = 15;
@@ -120,7 +120,7 @@ export const ROOMS: Room[] = [
   { id: "festa", name: "Sala Festa", minPeople: 3, maxPeople: 5 },
 ];
 
-export type PackageId = "base" | "plus" | "extreme";
+export type PackageId = "light" | "base" | "plus" | "extreme";
 
 export interface Package {
   id: PackageId;
@@ -134,6 +134,8 @@ export interface Package {
   medium: number;
   large: number;
   contents: string;
+  /** Quanto scende il prezzo a testa per ogni persona in più (predefinito GROUP_STEP_CENTS). */
+  groupStepCents?: number;
 }
 
 /**
@@ -142,6 +144,7 @@ export interface Package {
  * 5 oggetti piccoli, medi e grandi restano quelli del pacchetto.
  */
 export const PACKAGES: Package[] = [
+  { id: "light", name: "Light", minutes: 10, priceCents: 2900, small: 10, medium: 0, large: 0, contents: "10 oggetti piccoli", groupStepCents: 300 },
   { id: "base", name: "Base", minutes: SESSION_MINUTES, priceCents: 4000, small: 15, medium: 1, large: 0, contents: "15 oggetti piccoli + 1 medio" },
   { id: "plus", name: "Plus", minutes: SESSION_MINUTES, priceCents: 6000, small: 30, medium: 2, large: 0, contents: "30 oggetti piccoli + 2 medi" },
   { id: "extreme", name: "Extreme", minutes: SESSION_MINUTES, priceCents: 9000, small: 40, medium: 3, large: 2, contents: "40 oggetti piccoli + 3 medi + 2 grandi" },
@@ -222,7 +225,7 @@ export function depositCentsFor(people: number): number {
 export function perPersonCentsFor(packageId: string, people: number): number {
   const pkg = getPackage(packageId);
   if (!pkg || !Number.isInteger(people) || people < 1) return 0;
-  return pkg.priceCents - GROUP_STEP_CENTS * (people - 1);
+  return pkg.priceCents - (pkg.groupStepCents ?? GROUP_STEP_CENTS) * (people - 1);
 }
 
 /** Prezzo della sessione, in centesimi: prezzo a testa per il numero di persone. */

@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Rage Room Cuneo — Apertura 19 dicembre a Madonna dell'Olmo</title>
-<meta name="description" content="La prima rage room di Cuneo apre sabato 19 dicembre a Madonna dell'Olmo. Sessioni da 15 minuti da 40 € a persona: prenota online o regala una sessione.">
+<meta name="description" content="La prima rage room di Cuneo apre sabato 19 dicembre a Madonna dell'Olmo. Sessioni a partire da 29 € a persona: prenota online o regala una sessione.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Rage Room Cuneo">
 <meta property="og:url" content="https://rageroomcuneo.it/">
 <meta property="og:title" content="Rage Room Cuneo — apriamo il 19 dicembre">
-<meta property="og:description" content="La prima rage room di Cuneo: 15 minuti per rompere bottiglie, piatti e vecchia elettronica con gli amici. A Madonna dell'Olmo, da 40 € a persona.">
+<meta property="og:description" content="La prima rage room di Cuneo: 15 minuti per rompere bottiglie, piatti e vecchia elettronica con gli amici. A Madonna dell'Olmo, da 29 € a persona.">
 <meta property="og:image" content="https://rageroomcuneo.it/og-rageroom.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -590,7 +590,7 @@
     <div class="section-head">
       <div class="tag">Prenotazioni</div>
       <h2 class="display">Prenota online</h2>
-      <p>Sessioni da 15 minuti, kit protezione incluso: più siete, meno paga ognuno. Paghi online e ricevi subito la conferma via email.</p>
+      <p>Sessioni da 10 o 15 minuti, kit protezione incluso: più siete, meno paga ognuno. Paghi online e ricevi subito la conferma via email.</p>
     </div>
 
     <noscript>
@@ -617,6 +617,11 @@
       <div class="bk-block">
         <div class="bk-label"><span class="bk-n">2</span>Pacchetto</div>
         <div class="bk-pkgs" id="bwPkgs">
+          <button type="button" class="bk-pkg" data-pkg="light" aria-pressed="false">
+            <span class="bk-pkg-name">Light</span>
+            <span class="bk-pkg-obj" data-objects></span>
+            <span class="bk-pkg-price" data-price></span>
+          </button>
           <button type="button" class="bk-pkg" data-pkg="base" aria-pressed="true">
             <span class="bk-pkg-name">Base</span>
             <span class="bk-pkg-obj" data-objects></span>
@@ -873,8 +878,9 @@
   var gfForm;
   var $ = function (id) { return document.getElementById(id); };
 
-  /* Pacchetti: prezzo e oggetti a persona. Il prezzo a testa scende di 5 € per ogni persona in più. */
+  /* Pacchetti: prezzo e oggetti a persona. Il prezzo a testa scende di 5 € per ogni persona in più (Light: 3 €). */
   var PACKAGES = {
+    light: { name: 'Light', price: 2900, small: 10, medium: 0, large: 0, minutes: 10, step: 300 },
     base: { name: 'Base', price: 4000, small: 15, medium: 1, large: 0 },
     plus: { name: 'Plus', price: 6000, small: 30, medium: 2, large: 0, music: true },
     extreme: { name: 'Extreme', price: 9000, small: 40, medium: 3, large: 2, music: true }
@@ -916,7 +922,7 @@
   function reveal(el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
   /* ---------- Prezzi ---------- */
-  function perPerson(id, n) { return PACKAGES[id].price - GROUP_STEP * (n - 1); }
+  function perPerson(id, n) { return PACKAGES[id].price - (PACKAGES[id].step || GROUP_STEP) * (n - 1); }
   function packagePrice(id, n) { return perPerson(id, n) * n; }
   function multiplier() { return (state.date && state.multipliers[state.date]) || 1; }
   function total() {
@@ -930,7 +936,7 @@
     var p = PACKAGES[id], parts = [p.small + SMALL_PER_EXTRA_PERSON * (n - 1) + ' oggetti piccoli'];
     if (p.medium) parts.push(p.medium + (p.medium === 1 ? ' medio' : ' medi'));
     if (p.large) parts.push(p.large + (p.large === 1 ? ' grande' : ' grandi'));
-    return parts.join(' + ') + (p.music ? ' · musica a scelta' : '');
+    return (p.minutes ? p.minutes + ' minuti · ' : '') + parts.join(' + ') + (p.music ? ' · musica a scelta' : '');
   }
   function extrasText() {
     var parts = [];
@@ -1285,7 +1291,7 @@
     var msgEl = $('gvMsg');
     msgEl.hidden = !v.message;
     msgEl.textContent = v.message ? '“' + v.message + '”' : '';
-    $('gvWhat').textContent = v.packageName + ' · ' + v.peopleLabel + ' · sessione da 15 minuti';
+    $('gvWhat').textContent = v.packageName + ' · ' + v.peopleLabel + ' · sessione da ' + (v.minutes || 15) + ' minuti';
     $('gvCode').textContent = v.code;
     $('gvFoot').textContent = 'Valido fino al ' + v.expiresLabel + '.';
     var text = 'Ti ho regalato una sessione alla Rage Room Cuneo! ' + v.packageName + ' (' + v.peopleLabel + ').' +
