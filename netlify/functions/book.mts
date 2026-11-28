@@ -81,7 +81,7 @@ export default async (req: Request) => {
   if (!Number.isInteger(people) || people < 1 || people > MAX_PEOPLE) {
     return badRequest(`Potete essere da 1 a ${MAX_PEOPLE} persone.`);
   }
-  if (!pkg) return badRequest("Scegli il pacchetto: Light, Base, Plus o Extreme.");
+  if (!pkg) return badRequest("Scegli il pacchetto: Light, Plus, Pro o Ultra.");
   if (!isValidExtras(extras)) return badRequest("Extra non validi.");
 
   if (name.length < 2 || name.length > 80) return badRequest("Inserisci il tuo nome e cognome.");

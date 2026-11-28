@@ -145,9 +145,9 @@ export interface Package {
  */
 export const PACKAGES: Package[] = [
   { id: "light", name: "Light", minutes: 10, priceCents: 2900, small: 10, medium: 0, large: 0, contents: "10 oggetti piccoli", groupStepCents: 300 },
-  { id: "base", name: "Base", minutes: SESSION_MINUTES, priceCents: 4000, small: 15, medium: 1, large: 0, contents: "15 oggetti piccoli + 1 medio" },
-  { id: "plus", name: "Plus", minutes: SESSION_MINUTES, priceCents: 6000, small: 30, medium: 2, large: 0, contents: "30 oggetti piccoli + 2 medi" },
-  { id: "extreme", name: "Extreme", minutes: SESSION_MINUTES, priceCents: 9000, small: 40, medium: 3, large: 2, contents: "40 oggetti piccoli + 3 medi + 2 grandi" },
+  { id: "base", name: "Plus", minutes: SESSION_MINUTES, priceCents: 4000, small: 15, medium: 1, large: 0, contents: "15 oggetti piccoli + 1 medio" },
+  { id: "plus", name: "Pro", minutes: SESSION_MINUTES, priceCents: 6000, small: 30, medium: 2, large: 0, contents: "30 oggetti piccoli + 2 medi" },
+  { id: "extreme", name: "Ultra", minutes: SESSION_MINUTES, priceCents: 9000, small: 40, medium: 3, large: 2, contents: "40 oggetti piccoli + 3 medi + 2 grandi" },
 ];
 
 /** Persone ammesse per prenotazione e stanze adatte, in ordine di preferenza. */
@@ -160,7 +160,7 @@ export function candidateRoomsFor(people: number): RoomId[] {
 }
 
 export const DEFAULT_PACKAGE: PackageId = "base";
-/** Il prezzo a testa scende di 5 € per ogni persona in più (Base: 40, 35, 30, 25, 20 € a testa). */
+/** Il prezzo a testa scende di 5 € per ogni persona in più (Plus: 40, 35, 30, 25, 20 € a testa). */
 export const GROUP_STEP_CENTS = 500;
 /** Extra a tendina in prenotazione: minuti in più e oggetti grandi in più. */
 export const EXTRA_MINUTES_OPTIONS = [0, 5, 10];

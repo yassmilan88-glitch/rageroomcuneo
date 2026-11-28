@@ -623,17 +623,17 @@
             <span class="bk-pkg-price" data-price></span>
           </button>
           <button type="button" class="bk-pkg" data-pkg="base" aria-pressed="true">
-            <span class="bk-pkg-name">Base</span>
-            <span class="bk-pkg-obj" data-objects></span>
-            <span class="bk-pkg-price" data-price></span>
-          </button>
-          <button type="button" class="bk-pkg featured" data-pkg="plus" aria-pressed="false">
             <span class="bk-pkg-name">Plus</span>
             <span class="bk-pkg-obj" data-objects></span>
             <span class="bk-pkg-price" data-price></span>
           </button>
+          <button type="button" class="bk-pkg featured" data-pkg="plus" aria-pressed="false">
+            <span class="bk-pkg-name">Pro</span>
+            <span class="bk-pkg-obj" data-objects></span>
+            <span class="bk-pkg-price" data-price></span>
+          </button>
           <button type="button" class="bk-pkg" data-pkg="extreme" aria-pressed="false">
-            <span class="bk-pkg-name">Extreme</span>
+            <span class="bk-pkg-name">Ultra</span>
             <span class="bk-pkg-obj" data-objects></span>
             <span class="bk-pkg-price" data-price></span>
           </button>
@@ -752,7 +752,7 @@
         <div class="bk-bar-row">
           <div class="bk-bar-tot">
             <strong id="bwTotal">€40</strong>
-            <small id="bwSum">Base · 1 persona</small>
+            <small id="bwSum">Plus · 1 persona</small>
           </div>
           <button type="button" class="btn btn-primary bk-submit" id="bkSubmit">Scegli il giorno</button>
         </div>
@@ -881,9 +881,9 @@
   /* Pacchetti: prezzo e oggetti a persona. Il prezzo a testa scende di 5 € per ogni persona in più (Light: 3 €). */
   var PACKAGES = {
     light: { name: 'Light', price: 2900, small: 10, medium: 0, large: 0, minutes: 10, step: 300 },
-    base: { name: 'Base', price: 4000, small: 15, medium: 1, large: 0 },
-    plus: { name: 'Plus', price: 6000, small: 30, medium: 2, large: 0, music: true },
-    extreme: { name: 'Extreme', price: 9000, small: 40, medium: 3, large: 2, music: true }
+    base: { name: 'Plus', price: 4000, small: 15, medium: 1, large: 0 },
+    plus: { name: 'Pro', price: 6000, small: 30, medium: 2, large: 0, music: true },
+    extreme: { name: 'Ultra', price: 9000, small: 40, medium: 3, large: 2, music: true }
   };
   var EXTRA_5MIN = 1000, EXTRA_BIG = 2500, BIG_MAX = 3, GROUP_STEP = 500;
 
