@@ -62,6 +62,7 @@ async function counts(req: Request): Promise<Response> {
     FROM ${dateViews}
     WHERE viewed_at > now() - make_interval(hours => ${DAY_HOURS})
       AND visitor <> ${me}
+      AND visitor NOT LIKE 'claudetest%' -- visite di prova, non contano
       AND slot_date >= ${today}
     GROUP BY slot_date
     ORDER BY live DESC, day DESC, slot_date ASC
