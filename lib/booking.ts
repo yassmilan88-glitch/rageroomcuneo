@@ -89,7 +89,7 @@ export const RESERVED_SLOTS: Record<string, string[]> = {
 };
 
 /** Giorni già completi: tutti gli orari risultano occupati. */
-export const FULL_DATES: string[] = ["2026-12-27"];
+export const FULL_DATES: string[] = [];
 
 /** Una sessione già occupata: orario di inizio e durata in minuti (pacchetto + extra). */
 export interface HeldSession {
@@ -134,8 +134,14 @@ export function priceMultiplierFor(date: string): number {
   return PRICE_MULTIPLIERS[date] ?? 1;
 }
 
+/** Giornate con apertura posticipata: data → orario di apertura in minuti. */
+export const LATE_OPENING: Record<string, number> = {
+  "2026-12-27": 17 * 60,
+};
+
 /** Giornate con chiusura anticipata: data → orario di chiusura in minuti. */
 export const EARLY_CLOSING: Record<string, number> = {
+  "2026-12-27": 21 * 60,
   "2026-12-24": 19 * 60,
   "2026-12-31": 19 * 60,
 };
@@ -362,7 +368,8 @@ export function slotTimesFor(date: string): string[] {
   if (!isOpenDay(date)) return [];
   const closing = closingMinutesFor(date);
   const slots: string[] = [];
-  for (let start = OPENING_MINUTES; start + SESSION_MINUTES <= closing; start += SLOT_STEP_MINUTES) {
+  const opening = LATE_OPENING[date] ?? OPENING_MINUTES;
+  for (let start = opening; start + SESSION_MINUTES <= closing; start += SLOT_STEP_MINUTES) {
     slots.push(toTime(start));
   }
   return slots;
