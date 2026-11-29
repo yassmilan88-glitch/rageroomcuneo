@@ -186,6 +186,20 @@
   .section-head{ max-width:640px; margin-bottom:32px; }
   .about-toggles{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .about-single{ grid-template-columns:1fr; }
+  /* Privacy: testo compatto dentro la tendina. */
+  .privacy-text{ max-width:760px; }
+  .privacy-text h3{ font-family:'Inter',sans-serif; font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:0.03em; margin:22px 0 6px; color:var(--text); }
+  #privacyPanel p, #privacyPanel li{ font-size:14px; line-height:1.55; color:var(--dim); }
+  #privacyPanel ul + p, #privacyPanel p + p{ margin-top:10px; }
+  .privacy-text ul{ margin:6px 0 0; padding-left:18px; }
+  .privacy-text li + li{ margin-top:4px; }
+  .privacy-text b{ color:var(--text); }
+  .privacy-text a{ color:var(--yellow); }
+  .privacy-box{ border:1px solid rgba(255,214,0,0.4); background:rgba(255,214,0,0.08); border-radius:12px; padding:12px 14px; color:#ffe9a8 !important; }
+  .privacy-box strong{ color:var(--yellow); }
+  .privacy-date{ margin-top:18px; font-size:12px !important; opacity:.8; }
+  .bk-privacy-link{ margin-top:10px; font-size:12.5px; color:var(--dim); }
+  .bk-privacy-link a{ color:var(--yellow); }
   section.sec-compact{ padding:32px 0; }
   @media(min-width:760px){ section.sec-compact{ padding:44px 0; } }
   /* Passi compatti dentro le tendine: scritte più piccole. */
@@ -841,6 +855,7 @@
             <li>Se non segui le indicazioni dello staff, la sessione viene interrotta.</li>
           </ul>
         </details>
+        <p class="bk-privacy-link">I tuoi dati servono solo per la prenotazione, niente spam. <a href="#privacy">Privacy</a></p>
       </div>
 
       <!-- Barra sempre visibile: totale e pulsante -->
@@ -983,6 +998,66 @@
   </div>
 </section>
 
+<div class="hazard thin"></div>
+
+<section id="privacy" class="sec-compact">
+  <div class="wrap">
+    <div class="about-toggles about-single">
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="privacyPanel">Privacy<span class="about-ic" aria-hidden="true">+</span></button>
+    </div>
+    <div class="about-panel privacy-text" id="privacyPanel" hidden>
+      <p class="privacy-box"><strong>In breve:</strong> usiamo i tuoi dati solo per gestire la tua prenotazione. Niente newsletter, niente pubblicità, niente spam. Non vendiamo e non cediamo i tuoi dati a nessuno.</p>
+
+      <h3>Chi tratta i dati</h3>
+      <p>FIR Italian S.r.l.s., sede legale in Via Valle Po 53, Cuneo · P.IVA 03923900041 · REA CN-337691. Per qualsiasi richiesta sui tuoi dati scrivi a <a href="mailto:rageroomcuneo@gmail.com">rageroomcuneo@gmail.com</a> o chiama il <a href="tel:+393509736066" style="white-space:nowrap">+39 350 973 6066</a>.</p>
+
+      <h3>Quali dati raccogliamo</h3>
+      <ul>
+        <li><b>Prenotazione:</b> nome e cognome, telefono, email, eventuali note, giorno, orario, pacchetto ed extra scelti.</li>
+        <li><b>Pagamento:</b> lo gestisce Stripe. Noi vediamo solo importo ed esito, mai i dati della tua carta.</li>
+        <li><b>Buono regalo:</b> email di chi lo acquista, nome di chi lo riceve ed eventuale messaggio.</li>
+        <li><b>Contatti:</b> quello che ci scrivi su WhatsApp, per email o al telefono, solo se ci contatti tu.</li>
+        <li><b>In sede:</b> la liberatoria firmata prima della sessione. Per i primi 50 prenotati, il video della sessione girato con la GoPro, che consegniamo solo a te.</li>
+        <li><b>Navigazione:</b> come ogni sito, i server registrano per breve tempo dati tecnici (ad esempio l'indirizzo IP) per sicurezza e corretto funzionamento.</li>
+      </ul>
+
+      <h3>Perché li usiamo</h3>
+      <ul>
+        <li>Per gestire prenotazione, pagamento, conferma ed eventuali cambi o rimborsi (esecuzione del contratto, art. 6.1.b GDPR).</li>
+        <li>Per gli obblighi fiscali e contabili (obbligo di legge, art. 6.1.c GDPR).</li>
+        <li>Per la sicurezza in sala e per tutelarci in caso di incidenti o contestazioni (legittimo interesse, art. 6.1.f GDPR).</li>
+      </ul>
+      <p>Non usiamo i tuoi dati per pubblicità, newsletter o profilazione. Se un giorno volessimo scriverti per altro, te lo chiederemo prima e potrai dire di no.</p>
+
+      <h3>Chi li vede</h3>
+      <p>Solo noi e i fornitori che servono a far funzionare il servizio, che trattano i dati per nostro conto:</p>
+      <ul>
+        <li><b>Netlify:</b> sito e archivio delle prenotazioni.</li>
+        <li><b>Stripe:</b> pagamenti online.</li>
+        <li><b>Resend:</b> invio delle email di conferma.</li>
+        <li><b>Google:</b> la nostra casella email (Gmail). Google Maps solo se scegli di aprire la mappa.</li>
+        <li><b>Umami:</b> statistiche delle visite, anonime e senza cookie, su server in Europa.</li>
+      </ul>
+      <p>Alcuni di questi fornitori hanno sede negli Stati Uniti. Il trasferimento avviene nel rispetto del GDPR, tramite l'EU-US Data Privacy Framework o le clausole contrattuali standard approvate dalla Commissione europea.</p>
+
+      <h3>Per quanto tempo li teniamo</h3>
+      <ul>
+        <li>Dati della prenotazione: fino a 24 mesi dopo la sessione.</li>
+        <li>Documenti fiscali e contabili: 10 anni, come previsto dalla legge.</li>
+        <li>Liberatorie: 10 anni.</li>
+        <li>Video GoPro: cancellato entro 30 giorni dalla consegna.</li>
+      </ul>
+
+      <h3>Cookie</h3>
+      <p>Il sito non usa cookie di profilazione e non salva nulla sul tuo dispositivo. Le statistiche sono anonime e senza cookie. La mappa di Google Maps, che usa i cookie di Google, si carica solo se la apri tu.</p>
+
+      <h3>I tuoi diritti</h3>
+      <p>Puoi chiederci in qualsiasi momento di vedere, correggere o cancellare i tuoi dati (salvo quelli che dobbiamo conservare per legge), di limitarne l'uso, di opporti al trattamento o di riceverli in un formato leggibile (artt. 15–22 GDPR). Basta scrivere a <a href="mailto:rageroomcuneo@gmail.com">rageroomcuneo@gmail.com</a>. Se ritieni che i tuoi dati siano trattati in modo scorretto puoi presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>
+      <p class="privacy-date">Ultimo aggiornamento: 29 novembre 2026</p>
+    </div>
+  </div>
+</section>
+
 <footer>
   <div class="fnav">
     <a href="#come-funziona">Come funziona</a>
@@ -990,6 +1065,7 @@
     <a href="#feste">Feste</a>
     <a href="#chi-siamo">Chi siamo</a>
     <a href="#contatti">Contatti</a>
+    <a href="#privacy">Privacy</a>
   </div>
   <div>Rage Room Cuneo — Madonna dell'Olmo (Cuneo)</div>
   <div class="fcontact">
@@ -1682,6 +1758,12 @@
   document.querySelectorAll('.about-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ toggleAbout(btn); });
   });
+  // I link "Privacy" (footer e prenotazione) e l'indirizzo con #privacy aprono la tendina.
+  var privacyBtn = document.querySelector('[aria-controls="privacyPanel"]');
+  document.querySelectorAll('a[href="#privacy"]').forEach(function(a){
+    a.addEventListener('click', function(){ toggleAbout(privacyBtn, true); });
+  });
+  if (location.hash === '#privacy') { toggleAbout(privacyBtn, true); setTimeout(function(){ document.getElementById('privacy').scrollIntoView(); }, 50); }
   // Dal menu "Come funziona" si apre direttamente la tendina.
   document.querySelectorAll('a[href="#come-funziona"]').forEach(function(a){
     a.addEventListener('click', function(){ toggleAbout(document.querySelector('[aria-controls="howPanel"]'), true); });
