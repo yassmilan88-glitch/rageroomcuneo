@@ -19,9 +19,16 @@
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"EntertainmentBusiness","name":"Rage Room Cuneo","url":"https://rageroomcuneo.it/","telephone":"+39 350 973 6066","email":"rageroomcuneo@gmail.com","image":"https://rageroomcuneo.it/og-rageroom.jpg","address":{"@type":"PostalAddress","addressLocality":"Madonna dell'Olmo, Cuneo","postalCode":"12100","addressRegion":"CN","addressCountry":"IT"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Wednesday","Thursday","Friday"],"opens":"14:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday"],"opens":"14:00","closes":"23:59"}]}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  /* Font Inter ospitato sul sito (niente collegamenti ai server di Google). */
+  @font-face{ font-family:'Inter'; font-style:normal; font-display:swap; font-weight:100 900;
+    src:url(/fonts/inter-latin-wght-normal.woff2) format('woff2');
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+  @font-face{ font-family:'Inter'; font-style:normal; font-display:swap; font-weight:100 900;
+    src:url(/fonts/inter-latin-ext-wght-normal.woff2) format('woff2');
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
   :root{
     --bg: #0a0a0c;
     --panel: #131215;
@@ -389,7 +396,11 @@
   /* overflow-wrap: su schermi da 320px l'indirizzo email non deve sfondare la colonna. */
   .contact-row a, .contact-row div.val{ font-size:17px; font-weight:700; overflow-wrap:anywhere; }
   .contact-row a:hover{ color: var(--pink); }
-  .map-wrap{ border-radius:16px; overflow:hidden; border:1px solid var(--line); min-height:280px; }
+  .map-wrap{ border-radius:16px; overflow:hidden; border:1px solid var(--line); }
+  .map-load{ width:100%; display:flex; align-items:center; gap:14px; padding:18px; background:var(--panel); border:0; color:var(--text); text-align:left; cursor:pointer; font-family:'Inter',sans-serif; }
+  .map-load strong{ display:block; font-size:15px; font-weight:800; }
+  .map-load small{ display:block; font-size:12.5px; color:var(--dim); margin-top:2px; }
+  .map-pin{ font-size:22px; }
   .map-wrap iframe{ width:100%; height:100%; min-height:280px; border:0; filter: grayscale(0.3) invert(0.92) contrast(0.9); }
 
 
@@ -963,7 +974,10 @@
         </div>
       </div>
       <div class="map-wrap">
-        <iframe src="https://www.google.com/maps?q=Madonna+dell%27Olmo,+12100+Cuneo+CN&z=13&output=embed" title="Mappa: Madonna dell'Olmo, Cuneo" loading="lazy" allowfullscreen></iframe>
+        <button type="button" class="map-load" id="mapLoad">
+          <span class="map-pin" aria-hidden="true">📍</span>
+          <span><strong>Mostra la mappa</strong><small>Si apre Google Maps, che usa i suoi cookie</small></span>
+        </button>
       </div>
     </div>
   </div>
@@ -1255,15 +1269,8 @@
 
   /* ---------- Chi altro sta guardando i giorni: numeri veri da /api/interesse, niente valori inventati ---------- */
   var API_INTEREST = '/api/interesse';
-  var visitor = (function () {
-    var v = '';
-    try { v = localStorage.getItem('rr_v') || ''; } catch (e) {}
-    if (!/^[a-z0-9]{8,40}$/i.test(v)) {
-      v = Math.random().toString(36).slice(2) + Date.now().toString(36);
-      try { localStorage.setItem('rr_v', v); } catch (e) {}
-    }
-    return v;
-  })();
+  // Codice casuale solo per questa visita: non viene salvato nel telefono (niente cookie o simili).
+  var visitor = Math.random().toString(36).slice(2) + Date.now().toString(36);
   var liveEl = $('bkLive'), liveTextEl = $('bkLiveText'), liveItems = [], liveIndex = 0, liveCurrent = '', liveSwap = 0;
   function liveText(item) {
     var day = '<b>' + dayLabel(item.date) + '</b>';
@@ -1647,6 +1654,16 @@
       var open = t.getAttribute('aria-expanded') !== 'true';
       t.setAttribute('aria-expanded', open ? 'true' : 'false');
       list.hidden = !open;
+    });
+  })();
+  (function(){
+    var b = document.getElementById('mapLoad');
+    if (!b) return;
+    b.addEventListener('click', function(){
+      var f = document.createElement('iframe');
+      f.src = 'https://www.google.com/maps?q=Madonna+dell%27Olmo,+12100+Cuneo+CN&z=13&output=embed';
+      f.title = "Mappa: Madonna dell'Olmo, Cuneo"; f.setAttribute('allowfullscreen', '');
+      b.parentNode.replaceChild(f, b);
     });
   })();
   function toggleAbout(btn, forceOpen){
