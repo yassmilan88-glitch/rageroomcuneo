@@ -153,6 +153,16 @@
   section{ padding: 56px 0; scroll-margin-top: 64px; }
   @media(min-width:760px){ section{ padding: 84px 0; } }
   .section-head{ max-width:640px; margin-bottom:32px; }
+  .about-toggles{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .about-btn{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 18px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--text); font-family:'Inter', sans-serif; font-weight:900; font-size:clamp(17px,4.6vw,26px); text-transform:uppercase; letter-spacing:0.01em; cursor:pointer; text-align:left; transition:border-color .2s, background .2s; }
+  .about-btn:hover{ border-color:rgba(255,46,110,0.6); }
+  .about-btn[aria-expanded="true"]{ border-color:var(--pink); background:rgba(255,46,110,0.08); }
+  .about-ic{ font-size:1.1em; line-height:1; color:var(--pink); transition:transform .2s; }
+  .about-btn[aria-expanded="true"] .about-ic{ transform:rotate(45deg); }
+  .about-panel{ margin-top:28px; max-width:720px; }
+  .about-panel > p{ color:var(--dim); font-size:16px; }
+  .about-panel > p + p{ margin-top:14px; }
+  @media(min-width:760px){ .about-toggles{ max-width:720px; } .about-btn{ padding:22px 24px; } }
   @media(min-width:760px){ .section-head{ margin-bottom:48px; } }
   .tag{ font-family:'Inter', sans-serif; font-weight:600; font-size:12px; letter-spacing:0.12em; text-transform:uppercase; color:var(--rust); }
   .section-head h2{ font-size: clamp(32px,6vw,52px); margin-top:10px; }
@@ -820,34 +830,34 @@
 
 <section id="chi-siamo">
   <div class="wrap">
-    <div class="section-head">
-      <div class="tag">La nostra storia</div>
-      <h2 class="display">Chi siamo</h2>
+    <div class="about-toggles">
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutChi">Chi siamo<span class="about-ic" aria-hidden="true">+</span></button>
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutMission">Mission<span class="about-ic" aria-hidden="true">+</span></button>
+    </div>
+    <div class="about-panel" id="aboutChi" hidden>
       <p>Tutto è partito da un video online, ricondiviso da un amico ed ex collega: una stanza, una mazza e un sacco di roba da rompere. Da anni facciamo traslochi e sgomberi in provincia, e guardandolo ci siamo detti che la roba da rompere ce l'avevamo già: piatti, bicchieri, elettrodomestici e mobili che altrimenti finirebbero in discarica.</p>
       <p>Siamo di Cuneo e qui non c'era niente del genere. Abbiamo deciso di portarlo in città, per avere qualcosa di nuovo da fare vicino a casa: un compleanno, un addio al celibato, una serata con i colleghi o anche solo per provare una volta.</p>
       <p>Entri, indossi tuta e casco, scegli la musica e per 15 minuti rompi tutto quello che di solito non si può toccare. È un'esperienza da fare con gli amici, in coppia o in gruppo, di quelle che poi si raccontano.</p>
       <p>Non serve essere forti né avere esperienza. Vi spieghiamo tutto noi, vi diamo le protezioni e la stanza è vostra. Alla fine restano i cocci, le foto e, per i primi 50 che prenotano, il video della sessione girato con la GoPro.</p>
     </div>
-    <div class="section-head" style="margin-top:56px;">
-      <div class="tag">Perché lo facciamo</div>
-      <h2 class="display">La nostra mission</h2>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">01</div>
-        <div><h3>Qualcosa di nuovo a Cuneo</h3><p>Una serata diversa dal solito cinema, pub o pizza, senza dover andare fino a Torino.</p></div>
-      </div>
-      <div class="step">
-        <div class="num">02</div>
-        <div><h3>Da vivere insieme</h3><p>Amici, coppie, colleghi, compleanni e addii al celibato: si entra insieme, si rompe insieme e si esce ridendo.</p></div>
-      </div>
-      <div class="step">
-        <div class="num">03</div>
-        <div><h3>Fatta come si deve</h3><p>La stanza viene preparata ogni volta, le protezioni sono complete e qualcuno dello staff vi segue dall'inizio alla fine.</p></div>
-      </div>
-      <div class="step">
-        <div class="num">04</div>
-        <div><h3>Riuso</h3><p>Gli oggetti arrivano dai nostri traslochi e sgomberi. Dopo la sessione portiamo vetro e materiali recuperabili al centro di raccolta.</p></div>
+    <div class="about-panel" id="aboutMission" hidden>
+      <div class="steps">
+        <div class="step">
+          <div class="num">01</div>
+          <div><h3>Qualcosa di nuovo a Cuneo</h3><p>Una serata diversa dal solito cinema, pub o pizza, senza dover andare fino a Torino.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <div><h3>Da vivere insieme</h3><p>Amici, coppie, colleghi, compleanni e addii al celibato: si entra insieme, si rompe insieme e si esce ridendo.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <div><h3>Fatta come si deve</h3><p>La stanza viene preparata ogni volta, le protezioni sono complete e qualcuno dello staff vi segue dall'inizio alla fine.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">04</div>
+          <div><h3>Riuso</h3><p>Gli oggetti arrivano dai nostri traslochi e sgomberi. Dopo la sessione portiamo vetro e materiali recuperabili al centro di raccolta.</p></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1545,5 +1555,20 @@
 })();
 </script>
 
+<script>
+  document.querySelectorAll('.about-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var open = btn.getAttribute('aria-expanded') !== 'true';
+      document.querySelectorAll('.about-btn').forEach(function(b){
+        b.setAttribute('aria-expanded','false');
+        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
+      });
+      if (open) {
+        btn.setAttribute('aria-expanded','true');
+        document.getElementById(btn.getAttribute('aria-controls')).hidden = false;
+      }
+    });
+  });
+</script>
 </body>
 </html>
