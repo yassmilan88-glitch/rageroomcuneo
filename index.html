@@ -80,6 +80,12 @@
   .logo{ font-family:'Inter', sans-serif; font-weight:900; font-size:18px; text-transform:uppercase; letter-spacing:0.03em; }
   @media(min-width:400px){ .logo{ font-size:20px; } }
   .logo span{ color: var(--pink); }
+  .xmas-hat{ position:absolute; pointer-events:none; z-index:2; transform:rotate(-14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  html:not(.xmas) .xmas-hat{ display:none; }
+  .logo, .hero h1, #prenota .section-head h2, #feste h2{ position:relative; }
+  .logo .xmas-hat{ width:1.5em; left:-0.36em; top:-0.62em; }
+  .hero h1 .xmas-hat{ width:0.7em; left:-0.15em; top:-0.27em; }
+  .section-head h2 .xmas-hat, #feste h2 .xmas-hat{ width:0.8em; left:-0.17em; top:-0.34em; }
   .nav-links{ display:none; gap:22px; font-size:14px; font-weight:600; }
   .nav-actions{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
   .nav-cta{
@@ -509,12 +515,13 @@
   footer .fcontact a:hover{ color:var(--text); }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8d13bf18-4c52-4e2c-8d27-0d72daa05da8"></script>
+<script>try{if(new Date()<new Date('2027-01-07T00:00:00+01:00'))document.documentElement.classList.add('xmas');}catch(e){}</script>
 </head>
 <body>
 
 <header>
   <nav>
-    <div class="logo">RAGE<span>ROOM</span> CUNEO</div>
+    <div class="logo"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>RAGE<span>ROOM</span> CUNEO</div>
     <div class="nav-links">
       <a href="#come-funziona">Come funziona</a>
       <a href="#prenota">Prenota</a>
@@ -535,7 +542,7 @@
 <section class="hero">
   <div class="hero-inner">
     <div class="eyebrow">Apertura sabato 19 dicembre · Madonna dell'Olmo</div>
-    <h1 class="display">Rompi tutto.<br><span class="l2">Divertiti.</span></h1>
+    <h1 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Rompi tutto.<br><span class="l2">Divertiti.</span></h1>
     <p>La prima rage room di Cuneo: una stanza tutta per voi, mazze in mano e 15 minuti per rompere bottiglie, piatti e vecchia elettronica. Da fare con gli amici, in coppia o per una festa diversa dal solito. Aperti dal mercoledì alla domenica dalle 14:00, sabato e domenica fino a mezzanotte.</p>
     <div class="countdown" id="countdown" hidden>
       <div class="cd-cell"><span class="cd-n" id="cdDays">--</span><span class="cd-l">giorni</span></div>
@@ -610,7 +617,7 @@
   <div class="wrap">
     <div class="section-head">
       <div class="tag">Prenotazioni</div>
-      <h2 class="display">Prenota online</h2>
+      <h2 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Prenota online</h2>
       <p>Sessioni da 10 o 15 minuti, kit protezione incluso: più siete, meno paga ognuno. Paghi online e ricevi subito la conferma via email.</p>
     </div>
 
@@ -818,7 +825,7 @@
     <div class="party-card">
       <div>
         <div class="tag">Gruppi</div>
-        <h2 class="display">Feste, compleanni e addii al celibato</h2>
+        <h2 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Feste, compleanni e addii al celibato</h2>
         <p>Compleanni, addii al celibato e al nubilato, serate tra amici o colleghi: scrivici su WhatsApp con il giorno e quanti siete, ti rispondiamo noi.</p>
       </div>
       <a class="btn btn-wa" href="https://wa.me/393509736066?text=Ciao%21%20Vorrei%20organizzare%20una%20festa%20alla%20Rage%20Room%20%28compleanno%20/%20addio%20al%20celibato%20o%20nubilato%29.%20Siamo%20in%20...%20persone%2C%20il%20giorno%20..." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.95-.31-1.64-.6-2.89-1.25-4.78-4.15-4.93-4.34-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.26-.28.57-.36.76-.36h.55c.18 0 .42-.07.65.5.24.58.81 2 .88 2.15.07.15.11.32.02.51-.09.19-.14.31-.28.47-.14.16-.29.36-.42.48-.14.14-.28.29-.13.56.16.28.7 1.16 1.51 1.88 1.04.93 1.92 1.22 2.19 1.36.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.28.37-.23.62-.14.26.09 1.63.77 1.91.91.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg> Scrivici su WhatsApp</a>
