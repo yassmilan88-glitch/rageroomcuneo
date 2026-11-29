@@ -84,7 +84,6 @@
   html:not(.xmas) .xmas-hat{ display:none; }
   html:not(.xmas-promo-on) .xmas-promo{ display:none; }
   html:not(.xmas-promo2-on) .xmas-promo2{ display:none; }
-  .promo-banner + .promo-banner{ margin-top:10px; }
   .logo, .hero h1, #prenota .section-head h2, #feste h2{ position:relative; }
   .logo .xmas-hat{ width:1.5em; left:-0.36em; top:-0.62em; }
   .hero h1 .xmas-hat{ width:0.7em; left:-0.15em; top:-0.27em; }
@@ -135,13 +134,16 @@
   .cd-n{ font-family:'Inter', sans-serif; font-weight:900; font-size:34px; line-height:1; color:var(--yellow); }
   .cd-l{ font-family:'Inter', sans-serif; font-weight:600; font-size:10px; letter-spacing:0.1em; text-transform:uppercase; color:var(--dim); margin-top:4px; }
   .cd-txt{ font-family:'Inter', sans-serif; font-weight:600; font-size:12px; letter-spacing:0.1em; text-transform:uppercase; color:#d8d5cc; padding-bottom:8px; }
-  .promo-banner{
-    margin-top:20px; display:inline-block; background:rgba(255,214,0,0.1); border:1px solid rgba(255,214,0,0.4);
-    color:#ffe9a8; border-radius:14px; padding:18px 24px; font-size:18px; line-height:1.4; font-weight:700; max-width:560px;
-  }
-  @media(max-width:519px){
-    .promo-banner{ display:block; font-size:16px; padding:16px 18px; }
-  }
+  /* Promo raccolte in una tendina sotto il pulsante Prenota. */
+  .promo-box{ margin-top:18px; max-width:560px; }
+  .promo-toggle{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; border-radius:14px; background:rgba(255,214,0,0.1); border:1px solid rgba(255,214,0,0.4); color:#ffe9a8; font-family:'Inter',sans-serif; font-weight:800; font-size:16px; text-align:left; cursor:pointer; }
+  .promo-toggle[aria-expanded="true"]{ border-bottom-left-radius:0; border-bottom-right-radius:0; }
+  .promo-toggle .about-ic{ color:var(--yellow); font-size:20px; line-height:1; transition:transform .2s; }
+  .promo-toggle[aria-expanded="true"] .about-ic{ transform:rotate(45deg); }
+  .promo-count{ display:inline-block; min-width:22px; margin-left:6px; padding:1px 7px; border-radius:999px; background:var(--yellow); color:#111; font-size:12px; font-weight:800; text-align:center; vertical-align:2px; }
+  .promo-list{ list-style:none; margin:0; padding:4px 18px; background:rgba(10,10,12,0.72); border:1px solid rgba(255,214,0,0.4); border-top:none; border-radius:0 0 14px 14px; }
+  .promo-list li{ padding:12px 0; color:#ffe9a8; font-size:14px; line-height:1.45; font-weight:600; }
+  .promo-list li + li{ border-top:1px solid rgba(255,214,0,0.18); }
   /* Su telefono i due CTA diventano a piena larghezza: area di tocco più
      generosa e nessun bottone spezzato su due righe. */
   @media(max-width:519px){
@@ -576,9 +578,16 @@
     <div class="hero-ctas">
       <a href="#prenota" class="btn btn-primary">💥 Prenota la tua sessione</a>
     </div>
-    <div class="promo-banner">🎥 I primi 50 prenotati ricevono il video POV con la GoPro della propria sessione in omaggio!</div>
-    <div class="promo-banner xmas-promo2">🎄 Stanco di fare il buono? Il 24, 25 e 31 dicembre e il 1° gennaio la sessione costa il 20% in meno.</div>
-    <div class="promo-banner xmas-promo">🎅 Fai la sessione dal 23 al 31 dicembre? Il prossimo ingresso lo paghi il 20% in meno.</div>
+    <div class="promo-box">
+      <button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoList">
+        <span>🎁 Promo attive <span class="promo-count" id="promoCount"></span></span><span class="about-ic" aria-hidden="true">+</span>
+      </button>
+      <ul class="promo-list" id="promoList" hidden>
+        <li>🎥 I primi 50 prenotati ricevono in omaggio il video POV della sessione girato con la GoPro.</li>
+        <li class="xmas-promo2">🎄 Stanco di fare il buono? Il 24, 25 e 31 dicembre e il 1° gennaio la sessione costa il 20% in meno.</li>
+        <li class="xmas-promo">🎅 Fai la sessione dal 23 al 31 dicembre? Il prossimo ingresso lo paghi il 20% in meno.</li>
+      </ul>
+    </div>
   </div>
 </section>
 
@@ -1611,6 +1620,18 @@
 </script>
 
 <script>
+  (function(){
+    var t = document.getElementById('promoToggle'), list = document.getElementById('promoList');
+    if (!t) return;
+    // Conta solo le promo ancora valide (quelle di Natale spariscono da sole dopo le feste).
+    var n = Array.prototype.filter.call(list.children, function(li){ return getComputedStyle(li).display !== 'none'; }).length;
+    document.getElementById('promoCount').textContent = n;
+    t.addEventListener('click', function(){
+      var open = t.getAttribute('aria-expanded') !== 'true';
+      t.setAttribute('aria-expanded', open ? 'true' : 'false');
+      list.hidden = !open;
+    });
+  })();
   function toggleAbout(btn, forceOpen){
     var open = forceOpen || btn.getAttribute('aria-expanded') !== 'true';
     // Si chiudono solo le tendine dello stesso gruppo (Chi siamo / Mission insieme, Come funziona da sola).
