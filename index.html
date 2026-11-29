@@ -439,11 +439,18 @@
   .bk-day-skel{ min-height:56px; border-radius:12px; background:var(--panel); animation:bkPulse 1.2s ease-in-out infinite; }
   .bk-link{ display:inline-block; background:none; border:none; padding:0; margin-top:14px; color:var(--yellow); font:inherit; font-weight:800; font-size:13px; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; }
   /* Banner "altre persone stanno guardando": numeri veri presi da /api/interesse. */
-  .bk-live{ display:flex; align-items:center; gap:8px; width:fit-content; max-width:560px; margin-bottom:12px; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:12.5px; line-height:1.35; color:var(--dim); transition:opacity .35s ease; }
+  .bk-live{ display:flex; align-items:center; gap:9px; width:fit-content; max-width:560px; margin-bottom:12px; padding:7px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); font-size:12.5px; line-height:1.35; color:var(--dim); overflow:hidden; }
+  @media(max-width:519px){ .bk-live{ width:100%; border-radius:14px; } }
   .bk-live b{ color:var(--text); font-weight:700; }
-  .bk-live i{ flex:none; width:6px; height:6px; border-radius:50%; background:var(--pink); animation:bkPulse 1.6s ease-in-out infinite; }
-  .bk-live.fade{ opacity:0; }
-  @media (prefers-reduced-motion: reduce){ .bk-live, .bk-live i{ transition:none; animation:none; } }
+  /* Pallino "in diretta": onda che si allarga (solo transform e opacity, fluido anche su telefono). */
+  .bk-live i{ position:relative; flex:none; width:7px; height:7px; border-radius:50%; background:var(--pink); }
+  .bk-live i::after{ content:''; position:absolute; inset:0; border-radius:50%; background:var(--pink); animation:bkPing 1.8s cubic-bezier(0,0,.2,1) infinite; will-change:transform, opacity; }
+  @keyframes bkPing{ 0%{ transform:scale(1); opacity:.7 } 80%, 100%{ transform:scale(2.8); opacity:0 } }
+  /* Cambio messaggio: il riquadro resta fermo, il testo esce verso l'alto ed entra dal basso. */
+  .bk-live span{ display:block; transition:opacity .3s ease, transform .3s ease; will-change:transform, opacity; }
+  .bk-live span.out{ opacity:0; transform:translateY(-7px); }
+  .bk-live span.pre{ opacity:0; transform:translateY(7px); transition:none; }
+  @media (prefers-reduced-motion: reduce){ .bk-live span{ transition:none; } .bk-live i::after{ animation:none; } }
   .bk-hint{ color:var(--dim); font-size:13px; margin-top:12px; }
   .bk-hint .x2t{ color:var(--yellow); font-weight:700; }
 
@@ -1214,22 +1221,34 @@
     }
     return v;
   })();
-  var liveEl = $('bkLive'), liveTextEl = $('bkLiveText'), liveItems = [], liveIndex = 0;
+  var liveEl = $('bkLive'), liveTextEl = $('bkLiveText'), liveItems = [], liveIndex = 0, liveCurrent = '', liveSwap = 0;
   function liveText(item) {
     var day = '<b>' + dayLabel(item.date) + '</b>';
     if (item.live >= 2) return '<b>' + item.live + ' persone</b> stanno guardando ' + day + ' in questo momento';
     return '<b>Un\'altra persona</b> sta guardando ' + day + ' in questo momento';
   }
   function showLive() {
-    if (!liveItems.length) { liveEl.hidden = true; return; }
+    if (!liveItems.length) { liveEl.hidden = true; liveCurrent = ''; return; }
     liveIndex = liveIndex % liveItems.length;
-    liveTextEl.innerHTML = liveText(liveItems[liveIndex]);
+    var html = liveText(liveItems[liveIndex]), wasHidden = liveEl.hidden;
     liveEl.hidden = false;
+    if (html === liveCurrent) return; // stesso messaggio: niente animazione inutile
+    liveCurrent = html;
+    var token = ++liveSwap;
+    if (wasHidden) { liveTextEl.className = ''; liveTextEl.innerHTML = html; return; }
+    liveTextEl.className = 'out';
+    setTimeout(function () {
+      if (token !== liveSwap) return;
+      liveTextEl.innerHTML = html;
+      liveTextEl.className = 'pre';
+      void liveTextEl.offsetWidth; // forza il ricalcolo così l'entrata parte dal basso
+      liveTextEl.className = '';
+    }, 300);
   }
   function rotateLive() {
-    if (liveItems.length < 2) return;
-    liveEl.classList.add('fade');
-    setTimeout(function () { liveIndex++; showLive(); liveEl.classList.remove('fade'); }, 350);
+    if (liveItems.length < 2 || document.hidden) return;
+    liveIndex++;
+    showLive();
   }
   function loadLive() {
     if (document.hidden) return;
