@@ -1339,12 +1339,11 @@
   }
   slotsEl.addEventListener('click', function (ev) {
     var btn = ev.target.closest('.slot'); if (!btn || btn.disabled) return;
-    var first = dataBlock.hidden;
     state.time = btn.getAttribute('data-time');
     showError('');
     renderSlots(); renderBar();
+    // La sezione dei dati compare sotto, ma la pagina resta ferma sugli orari.
     dataBlock.hidden = false;
-    if (first) reveal(dataBlock);
   });
 
   /* ---------- 5: dati e pagamento ---------- */
