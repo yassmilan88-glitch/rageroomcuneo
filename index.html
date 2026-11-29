@@ -82,6 +82,8 @@
   .logo span{ color: var(--pink); }
   .xmas-hat{ position:absolute; pointer-events:none; z-index:2; transform:rotate(-14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   html:not(.xmas) .xmas-hat{ display:none; }
+  html:not(.xmas-promo-on) .xmas-promo{ display:none; }
+  .promo-banner + .promo-banner{ margin-top:10px; }
   .logo, .hero h1, #prenota .section-head h2, #feste h2{ position:relative; }
   .logo .xmas-hat{ width:1.5em; left:-0.36em; top:-0.62em; }
   .hero h1 .xmas-hat{ width:0.7em; left:-0.15em; top:-0.27em; }
@@ -515,7 +517,7 @@
   footer .fcontact a:hover{ color:var(--text); }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8d13bf18-4c52-4e2c-8d27-0d72daa05da8"></script>
-<script>try{if(new Date()<new Date('2027-01-07T00:00:00+01:00'))document.documentElement.classList.add('xmas');}catch(e){}</script>
+<script>try{if(new Date()<new Date('2027-01-07T00:00:00+01:00'))document.documentElement.classList.add('xmas');if(new Date()<new Date('2027-01-01T00:00:00+01:00'))document.documentElement.classList.add('xmas-promo-on');}catch(e){}</script>
 </head>
 <body>
 
@@ -554,6 +556,7 @@
       <a href="#prenota" class="btn btn-primary">💥 Prenota la tua sessione</a>
     </div>
     <div class="promo-banner">🎥 I primi 50 prenotati ricevono il video POV con la GoPro della propria sessione in omaggio!</div>
+    <div class="promo-banner xmas-promo">🎅 Fai la sessione dal 23 al 31 dicembre? Il prossimo ingresso lo paghi il 20% in meno.</div>
   </div>
 </section>
 

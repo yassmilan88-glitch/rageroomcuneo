@@ -298,10 +298,31 @@ export interface DiscountCode {
   percent: number;
   people?: number;
   maxUses: number;
+  /** Se c'è, il codice vale solo per sessioni in questo intervallo (AAAA-MM-GG, estremi inclusi). */
+  validFrom?: string;
+  validTo?: string;
+  /** Frase mostrata al cliente quando la data della sessione è fuori dall'intervallo. */
+  validLabel?: string;
 }
 export const DISCOUNT_CODES: Record<string, DiscountCode> = {
   "SQUAD4-K7": { percent: 10, people: 4, maxUses: 1 },
+  NATALE20: {
+    percent: 20,
+    maxUses: 1000,
+    validFrom: "2027-01-01",
+    validTo: "2027-02-28",
+    validLabel: "dal 1° gennaio al 28 febbraio 2027",
+  },
 };
+
+/**
+ * Promo di Natale: chi fa la sessione dal 23 al 31 dicembre riceve nella mail
+ * di conferma il codice NATALE20, 20% in meno sul prossimo ingresso.
+ */
+export const CHRISTMAS_PROMO = { code: "NATALE20", percent: 20, from: "2026-12-23", to: "2026-12-31" };
+export function isChristmasPromoDate(date: string): boolean {
+  return date >= CHRISTMAS_PROMO.from && date <= CHRISTMAS_PROMO.to;
+}
 
 export function findDiscountCode(input: string): (DiscountCode & { code: string }) | null {
   const code = input.trim().toUpperCase().replace(/\s+/g, "");

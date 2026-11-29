@@ -15,6 +15,7 @@ import {
   formatDateIt,
   getPackage,
   getRoom,
+  isChristmasPromoDate,
   slotEndTime,
 } from "./booking.js";
 import { notifyBooking } from "./notify.js";
@@ -242,6 +243,7 @@ export async function confirmAndNotify(
     depositCents: claimed.depositCents,
     isFullPayment: view.isFullPayment,
     gopromo,
+    christmasPromo: isChristmasPromoDate(claimed.slotDate),
     paid: options.paid,
     voucherCode: options.voucherCode,
     voucherCents: options.voucherCents,

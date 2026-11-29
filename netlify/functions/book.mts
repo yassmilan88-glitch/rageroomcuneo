@@ -103,6 +103,9 @@ export default async (req: Request) => {
     if (discount.people && people !== discount.people) {
       return badRequest(`Il codice ${discount.code} vale solo per ${discount.people} persone.`);
     }
+    if ((discount.validFrom && date < discount.validFrom) || (discount.validTo && date > discount.validTo)) {
+      return badRequest(`Il codice ${discount.code} vale per le sessioni ${discount.validLabel ?? "in un altro periodo"}.`);
+    }
     try {
       const used = await countHeldBookingsWithNote(discountNoteMarker(discount.code));
       if (used >= discount.maxUses) return badRequest(`Il codice ${discount.code} è già stato usato.`);

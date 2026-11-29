@@ -9,6 +9,7 @@
  */
 
 import {
+  CHRISTMAS_PROMO,
   HOLIDAY_HOURS_LABEL,
   OPENING_HOURS_LABEL,
   VENUE_ADDRESS_NOTE,
@@ -37,6 +38,8 @@ export interface BookingNotification {
   depositCents: number;
   isFullPayment: boolean;
   gopromo: boolean;
+  /** Sessione dal 23 al 31 dicembre: in mail riceve il codice NATALE20 per il prossimo ingresso. */
+  christmasPromo?: boolean;
   paid: boolean;
   /** Codice del buono regalo usato per pagare la sessione, se c'è. */
   voucherCode?: string;
@@ -76,6 +79,7 @@ export function bookingSummaryText(booking: BookingNotification): string {
   ];
   if (booking.notes) lines.push(`Note: ${booking.notes}`);
   if (booking.gopromo) lines.push(`🎥 Rientra nei primi 50: video POV GoPro omaggio da dare.`);
+  if (booking.christmasPromo) lines.push(`🎅 Promo Natale: ha ricevuto il codice ${CHRISTMAS_PROMO.code} (-${CHRISTMAS_PROMO.percent}% sul prossimo ingresso).`);
   return lines.join("\n");
 }
 
@@ -103,6 +107,7 @@ function ownerEmailHtml(booking: BookingNotification): string {
   ];
   if (booking.notes) rows.push(["Note", booking.notes]);
   if (booking.gopromo) rows.push(["🎥 Promo", "Nei primi 50 — video POV GoPro omaggio"]);
+  if (booking.christmasPromo) rows.push(["🎅 Natale", `Codice ${CHRISTMAS_PROMO.code} inviato (-${CHRISTMAS_PROMO.percent}% prossimo ingresso)`]);
 
   const body = rows
     .map(
@@ -183,6 +188,17 @@ function customerEmailHtml(booking: BookingNotification): string {
       </td></tr>`
     : "";
 
+  const christmas = booking.christmasPromo
+    ? `<tr><td style="padding:0 28px 22px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.yellow};border-radius:12px;background:#1d1a0d;">
+          <tr><td style="padding:14px 16px;font-family:${FONT};font-size:14px;line-height:1.5;color:${C.text};">
+            <strong style="color:${C.yellow};">🎅 Il tuo regalo di Natale.</strong> Il prossimo ingresso lo paghi il ${CHRISTMAS_PROMO.percent}% in meno con il codice <strong style="color:${C.yellow};letter-spacing:1px;">${CHRISTMAS_PROMO.code}</strong>.
+            Vale per le sessioni dal 1° gennaio al 28 febbraio 2027: scrivilo nel campo «Codice buono o sconto» quando prenoti.
+          </td></tr>
+        </table>
+      </td></tr>`
+    : "";
+
   return `${emailDocumentStart("Prenotazione confermata")}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.panel}" style="max-width:560px;background:${C.panel};border:1px solid ${C.line};border-radius:16px;overflow:hidden;">
     <tr><td style="height:8px;line-height:8px;font-size:0;background:${C.yellow};">&nbsp;</td></tr>
@@ -226,6 +242,8 @@ function customerEmailHtml(booking: BookingNotification): string {
     </td></tr>
 
     ${gopro}
+
+    ${christmas}
 
     <tr><td style="padding:0 28px 22px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.panel};border:1px solid ${C.line};border-left:3px solid ${C.yellow};border-radius:0 10px 10px 0;">
@@ -273,6 +291,9 @@ function customerEmailText(booking: BookingNotification): string {
     `Dove: ${VENUE_AREA}. ${VENUE_ADDRESS_NOTE}`,
     `Arriva 10 minuti prima. Prima di entrare firmi una liberatoria. Si viene per divertirsi: chi è alterato o ha bevuto non entra.`,
     `Puoi annullare fino a 24 ore prima e ti rimborsiamo tutto; dopo, o se non ti presenti, non c'è rimborso. Se arrivi in ritardo hai i minuti che restano della sessione.`,
+    ...(booking.christmasPromo
+      ? [`Regalo di Natale: il prossimo ingresso lo paghi il ${CHRISTMAS_PROMO.percent}% in meno con il codice ${CHRISTMAS_PROMO.code}, per le sessioni dal 1° gennaio al 28 febbraio 2027.`]
+      : []),
     `WhatsApp: https://wa.me/${OWNER_WHATSAPP}`,
   ].join("\n");
 }
