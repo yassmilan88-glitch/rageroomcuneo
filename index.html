@@ -163,6 +163,15 @@
   @media(min-width:760px){ section{ padding: 84px 0; } }
   .section-head{ max-width:640px; margin-bottom:32px; }
   .about-toggles{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .about-single{ grid-template-columns:1fr; }
+  section.sec-compact{ padding:32px 0; }
+  @media(min-width:760px){ section.sec-compact{ padding:44px 0; } }
+  /* Passi compatti dentro le tendine: scritte più piccole. */
+  .steps-sm .step{ grid-template-columns:40px 1fr; gap:12px; padding:16px 0; }
+  .steps-sm .step .num{ font-size:24px; -webkit-text-stroke-width:1.2px; }
+  .steps-sm .step h3{ font-size:15px; margin-bottom:4px; }
+  .steps-sm .step p{ font-size:14px; line-height:1.5; }
+  @media(min-width:480px){ .steps-sm .step{ grid-template-columns:56px 1fr; gap:14px; padding:18px 0; } .steps-sm .step .num{ font-size:28px; } }
   .about-btn{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:18px 18px; border-radius:16px; background:var(--panel); border:1.5px solid var(--line); color:var(--text); font-family:'Inter', sans-serif; font-weight:900; font-size:clamp(17px,4.6vw,26px); text-transform:uppercase; letter-spacing:0.01em; cursor:pointer; text-align:left; transition:border-color .2s, background .2s; }
   .about-btn:hover{ border-color:rgba(255,46,110,0.6); }
   .about-btn[aria-expanded="true"]{ border-color:var(--pink); background:rgba(255,46,110,0.08); }
@@ -603,25 +612,29 @@
 
 <div class="hazard thin"></div>
 
-<section id="come-funziona">
+<section id="come-funziona" class="sec-compact">
   <div class="wrap">
-    <div class="section-head">
-      <div class="tag">Il processo</div>
-      <h2 class="display">Come funziona</h2>
-      <p>Niente di complicato: prepariamo tutto noi, voi pensate solo a divertirvi.</p>
+    <div class="about-toggles about-single">
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="howPanel">Come funziona<span class="about-ic" aria-hidden="true">+</span></button>
     </div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">01</div>
-        <div><h3>Prenoti online</h3><p>Quanti siete, pacchetto, giorno e orario. Paghi online e ricevi subito la conferma via email.</p></div>
-      </div>
-      <div class="step">
-        <div class="num">02</div>
-        <div><h3>Ti equipaggiamo noi</h3><p>Firmi la liberatoria e ti diamo casco, tuta protettiva e guanti. In stanza trovi oggetti da rompere, attrezzi e casse bluetooth per la tua playlist.</p></div>
-      </div>
-      <div class="step">
-        <div class="num">03</div>
-        <div><h3>Rompete tutto</h3><p>15 minuti con la stanza tutta per voi e tanta roba da rompere: da soli, in coppia o in gruppo.</p></div>
+    <div class="about-panel" id="howPanel" hidden>
+      <div class="steps steps-sm">
+        <div class="step">
+          <div class="num">01</div>
+          <div><h3>Prenoti online</h3><p>Scegli quanti siete, il pacchetto, il giorno e l'orario. Paghi online e ti arriva subito la conferma via email.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">02</div>
+          <div><h3>Arrivi e ti prepari</h3><p>Vieni 10 minuti prima, firmi la liberatoria e ti diamo tuta protettiva, casco e guanti. Ti spieghiamo le poche regole da seguire in stanza.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">03</div>
+          <div><h3>Rompete tutto</h3><p>15 minuti con la stanza tutta per voi (10 con Light): mazze in mano e bottiglie, piatti e vecchia elettronica da rompere. Con le casse bluetooth mettete la vostra musica. Da soli, in coppia o in gruppo.</p></div>
+        </div>
+        <div class="step">
+          <div class="num">04</div>
+          <div><h3>Fine sessione</h3><p>Vi togliete le protezioni e i cocci li lasciate a noi. I primi 50 che prenotano ricevono anche il video POV della sessione girato con la GoPro.</p></div>
+        </div>
       </div>
     </div>
   </div>
@@ -854,7 +867,7 @@
 
 <div class="hazard thin"></div>
 
-<section id="chi-siamo">
+<section id="chi-siamo" class="sec-compact">
   <div class="wrap">
     <div class="about-toggles">
       <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutChi">Chi siamo<span class="about-ic" aria-hidden="true">+</span></button>
@@ -1598,18 +1611,24 @@
 </script>
 
 <script>
-  document.querySelectorAll('.about-btn').forEach(function(btn){
-    btn.addEventListener('click', function(){
-      var open = btn.getAttribute('aria-expanded') !== 'true';
-      document.querySelectorAll('.about-btn').forEach(function(b){
-        b.setAttribute('aria-expanded','false');
-        document.getElementById(b.getAttribute('aria-controls')).hidden = true;
-      });
-      if (open) {
-        btn.setAttribute('aria-expanded','true');
-        document.getElementById(btn.getAttribute('aria-controls')).hidden = false;
-      }
+  function toggleAbout(btn, forceOpen){
+    var open = forceOpen || btn.getAttribute('aria-expanded') !== 'true';
+    // Si chiudono solo le tendine dello stesso gruppo (Chi siamo / Mission insieme, Come funziona da sola).
+    btn.closest('.about-toggles').querySelectorAll('.about-btn').forEach(function(b){
+      b.setAttribute('aria-expanded','false');
+      document.getElementById(b.getAttribute('aria-controls')).hidden = true;
     });
+    if (open) {
+      btn.setAttribute('aria-expanded','true');
+      document.getElementById(btn.getAttribute('aria-controls')).hidden = false;
+    }
+  }
+  document.querySelectorAll('.about-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ toggleAbout(btn); });
+  });
+  // Dal menu "Come funziona" si apre direttamente la tendina.
+  document.querySelectorAll('a[href="#come-funziona"]').forEach(function(a){
+    a.addEventListener('click', function(){ toggleAbout(document.querySelector('[aria-controls="howPanel"]'), true); });
   });
 </script>
 </body>
