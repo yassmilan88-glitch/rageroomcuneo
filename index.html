@@ -1271,6 +1271,7 @@
   var API_INTEREST = '/api/interesse';
   // Codice casuale solo per questa visita: non viene salvato nel telefono (niente cookie o simili).
   var visitor = Math.random().toString(36).slice(2) + Date.now().toString(36);
+  try { localStorage.removeItem('rr_v'); } catch (e) {} // cancella il vecchio codice salvato dalle versioni precedenti
   var liveEl = $('bkLive'), liveTextEl = $('bkLiveText'), liveItems = [], liveIndex = 0, liveCurrent = '', liveSwap = 0;
   function liveText(item) {
     var day = '<b>' + dayLabel(item.date) + '</b>';
