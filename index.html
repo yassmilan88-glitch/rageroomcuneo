@@ -1003,10 +1003,11 @@
   /* Gli oggetti sono per sessione, non a persona: ogni persona in più aggiunge solo 5 oggetti piccoli. */
   var SMALL_PER_EXTRA_PERSON = 5;
   function objectsText(id, n) {
-    var p = PACKAGES[id], parts = [p.small + SMALL_PER_EXTRA_PERSON * (n - 1) + ' oggetti piccoli'];
-    if (p.medium) parts.push(p.medium + (p.medium === 1 ? ' medio' : ' medi'));
-    if (p.large) parts.push(p.large + (p.large === 1 ? ' grande' : ' grandi'));
-    return (p.minutes ? p.minutes + ' minuti · ' : '') + parts.join(' + ') + (p.music ? ' · musica a scelta' : '');
+    // \u00a0 = spazio che non va a capo: "1 medio" e "+ 2 grandi" restano sulla stessa riga.
+    var p = PACKAGES[id], parts = [p.small + SMALL_PER_EXTRA_PERSON * (n - 1) + '\u00a0oggetti piccoli'];
+    if (p.medium) parts.push(p.medium + (p.medium === 1 ? '\u00a0medio' : '\u00a0medi'));
+    if (p.large) parts.push(p.large + (p.large === 1 ? '\u00a0grande' : '\u00a0grandi'));
+    return (p.minutes || 15) + '\u00a0minuti · ' + parts.join(' +\u00a0') + (p.music ? ' · musica a scelta' : '');
   }
   function extrasText() {
     var parts = [];
