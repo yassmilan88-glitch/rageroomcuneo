@@ -140,7 +140,7 @@
     transform:translateX(-130%) skewX(-20deg); animation:btnSheen 3.2s ease-in-out infinite; will-change:transform;
   }
   @keyframes btnSheen{ 0%{ transform:translateX(-130%) skewX(-20deg); } 55%, 100%{ transform:translateX(420%) skewX(-20deg); } }
-  @media (prefers-reduced-motion: reduce){ .btn-glow, .btn-glow::after{ animation:none; } }
+  /* Niente blocco con "Riduci movimento" di iPhone: la luce del pulsante resta visibile per tutti. */
   .countdown{ display:flex; align-items:flex-end; gap:10px; margin-top:24px; flex-wrap:wrap; }
   .cd-cell{ display:flex; flex-direction:column; align-items:center; min-width:66px; padding:10px 8px;
     background:rgba(19,18,21,0.85); border:1px solid rgba(139,92,246,0.45); border-radius:12px; }
@@ -475,7 +475,8 @@
   .bk-live span{ display:block; transition:opacity .3s ease, transform .3s ease; will-change:transform, opacity; }
   .bk-live span.out{ opacity:0; transform:translateY(-7px); }
   .bk-live span.pre{ opacity:0; transform:translateY(7px); transition:none; }
-  @media (prefers-reduced-motion: reduce){ .bk-live span{ transition:none; } .bk-live i::after{ animation:none; } }
+  /* Con "Riduci movimento" il testo non scorre ma sfuma, così il cambio resta morbido. */
+  @media (prefers-reduced-motion: reduce){ .bk-live span.out, .bk-live span.pre{ transform:none; } }
   .bk-hint{ color:var(--dim); font-size:13px; margin-top:12px; }
   .bk-hint .x2t{ color:var(--yellow); font-weight:700; }
 
