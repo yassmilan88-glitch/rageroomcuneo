@@ -83,6 +83,7 @@
   .xmas-hat{ position:absolute; pointer-events:none; z-index:2; transform:rotate(-14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
   html:not(.xmas) .xmas-hat{ display:none; }
   html:not(.xmas-promo-on) .xmas-promo{ display:none; }
+  html:not(.xmas-promo2-on) .xmas-promo2{ display:none; }
   .promo-banner + .promo-banner{ margin-top:10px; }
   .logo, .hero h1, #prenota .section-head h2, #feste h2{ position:relative; }
   .logo .xmas-hat{ width:1.5em; left:-0.36em; top:-0.62em; }
@@ -430,7 +431,7 @@
   .bk-day.out{ opacity:1; background:transparent; border-color:transparent; color:#2f2e33; }
   .bk-day.full{ opacity:1; background:transparent; color:#5a5960; }
   .bk-day.full small{ color:var(--pink); text-transform:lowercase; letter-spacing:0; }
-  .bk-day .x2{ position:absolute; top:3px; right:4px; font-size:8px; font-weight:800; color:var(--yellow); letter-spacing:0; }
+  .bk-day .x2{ position:absolute; top:3px; right:3px; font-size:7.5px; font-weight:800; color:var(--yellow); letter-spacing:0; }
   .bk-day[aria-pressed="true"] .x2{ color:#fff; }
   .bk-day .busy, .busy-key{ display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--pink); }
   .bk-day .busy{ position:absolute; top:5px; left:5px; }
@@ -528,7 +529,7 @@
   footer .fcontact a:hover{ color:var(--text); }
 </style>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="8d13bf18-4c52-4e2c-8d27-0d72daa05da8"></script>
-<script>try{if(new Date()<new Date('2027-01-07T00:00:00+01:00'))document.documentElement.classList.add('xmas');if(new Date()<new Date('2027-01-01T00:00:00+01:00'))document.documentElement.classList.add('xmas-promo-on');}catch(e){}</script>
+<script>try{if(new Date()<new Date('2027-01-07T00:00:00+01:00'))document.documentElement.classList.add('xmas');if(new Date()<new Date('2027-01-01T00:00:00+01:00'))document.documentElement.classList.add('xmas-promo-on');if(new Date()<new Date('2027-01-02T00:00:00+01:00'))document.documentElement.classList.add('xmas-promo2-on');}catch(e){}</script>
 </head>
 <body>
 
@@ -567,6 +568,7 @@
       <a href="#prenota" class="btn btn-primary">💥 Prenota la tua sessione</a>
     </div>
     <div class="promo-banner">🎥 I primi 50 prenotati ricevono il video POV con la GoPro della propria sessione in omaggio!</div>
+    <div class="promo-banner xmas-promo2">🎄 Stanco di fare il buono? Il 24, 25 e 31 dicembre e il 1° gennaio la sessione costa il 20% in meno.</div>
     <div class="promo-banner xmas-promo">🎅 Fai la sessione dal 23 al 31 dicembre? Il prossimo ingresso lo paghi il 20% in meno.</div>
   </div>
 </section>
@@ -915,7 +917,7 @@
         </div>
         <div class="contact-row">
           <div class="ic">🕒</div>
-          <div><h4>Orari</h4><div class="val" style="font-weight:600; font-size:15px; color:var(--dim);">Mer, Gio, Ven: 14:00 – 22:00<br>Sab e Dom: 14:00 – 00:00<br>Lunedì e martedì chiusi<br>Feste: aperti anche 28 e 29 dicembre, 24 e 31 dicembre fino alle 19; 24, 25, 31 dicembre e 1° gennaio prezzo doppio</div></div>
+          <div><h4>Orari</h4><div class="val" style="font-weight:600; font-size:15px; color:var(--dim);">Mer, Gio, Ven: 14:00 – 22:00<br>Sab e Dom: 14:00 – 00:00<br>Lunedì e martedì chiusi<br>Feste: aperti anche 28 e 29 dicembre, 24 e 31 dicembre fino alle 19; 24, 25, 31 dicembre e 1° gennaio sessioni al 20% in meno</div></div>
         </div>
         <div class="contact-row">
           <div class="ic">📅</div>
@@ -979,7 +981,7 @@
     first: null, firstOpen: null, last: null, days: {}, daysReady: false, weeks: 3,
     openWeekdays: [3, 4, 5, 6, 0],
     closedDates: [],
-    multipliers: { '2026-12-24': 2, '2026-12-25': 2, '2026-12-31': 2, '2027-01-01': 2 },
+    multipliers: { '2026-12-24': 0.8, '2026-12-25': 0.8, '2026-12-31': 0.8, '2027-01-01': 0.8 },
     extraOpenDates: ['2026-12-28', '2026-12-29']
   };
 
@@ -1011,10 +1013,12 @@
   function perPerson(id, n) { return PACKAGES[id].price - (PACKAGES[id].step || GROUP_STEP) * (n - 1); }
   function packagePrice(id, n) { return perPerson(id, n) * n; }
   function multiplier() { return (state.date && state.multipliers[state.date]) || 1; }
+  /* Etichetta del giorno a prezzo diverso: "-20%" se scontato, "x2" se maggiorato. */
+  function multLabel(m) { return m < 1 ? '-' + Math.round((1 - m) * 100) + '%' : 'x' + m; }
   function total() {
     // Il buono regalo vale il pacchetto: extra e prezzo festivo si scelgono quando si prenota.
     if (state.gift) return packagePrice(state.pkg, state.people);
-    return (packagePrice(state.pkg, state.people) + (EXTRA_MIN_PRICES[state.minutes] || 0) + state.big * EXTRA_BIG) * multiplier();
+    return Math.round((packagePrice(state.pkg, state.people) + (EXTRA_MIN_PRICES[state.minutes] || 0) + state.big * EXTRA_BIG) * multiplier());
   }
   /* Gli oggetti sono per sessione, non a persona: ogni persona in più aggiunge solo 5 oggetti piccoli. */
   var SMALL_PER_EXTRA_PERSON = 5;
@@ -1044,7 +1048,7 @@
     var parts = [PACKAGES[state.pkg].name, who];
     if (extrasText()) parts.push(extrasText());
     if (state.date) parts.push(dayLabel(state.date) + (state.time ? ' ore ' + state.time : ''));
-    if (multiplier() > 1) parts.push('festivo x' + multiplier());
+    if (multiplier() !== 1) parts.push(multiplier() < 1 ? 'promo ' + multLabel(multiplier()) : 'festivo ' + multLabel(multiplier()));
     $('bwSum').textContent = parts.join(' · ');
     if (state.busy) return;
     submitEl.textContent = !state.date ? 'Scegli il giorno'
@@ -1151,16 +1155,16 @@
       btn.setAttribute('data-date', v);
       var inRange = v >= state.firstOpen && v <= state.last;
       var open = inRange && isOpenDate(v) && (!state.daysReady || !!state.days[v]);
-      var st = open ? dayStatus(v) : '', x2 = open && state.multipliers[v] > 1;
+      var st = open ? dayStatus(v) : '', x2 = open && !!state.multipliers[v] && state.multipliers[v] !== 1;
       var label = MONTHS[p.m];
       if (!inRange) { btn.className += ' out'; btn.disabled = true; label = ''; }
       else if (!open) { btn.className += ' closed'; btn.disabled = true; label = 'chiuso'; }
       else if (st === 'full') { btn.className += ' full'; btn.disabled = true; label = 'pieno'; }
       btn.setAttribute('aria-pressed', v === state.date ? 'true' : 'false');
       btn.innerHTML = p.d + '<small>' + label + '</small>' +
-        (x2 ? '<span class="x2">x' + state.multipliers[v] + '</span>' : '') +
+        (x2 ? '<span class="x2">' + multLabel(state.multipliers[v]) + '</span>' : '') +
         (st === 'busy' ? '<i class="busy" aria-hidden="true"></i>' : '');
-      btn.setAttribute('aria-label', dayLabel(v) + (label === 'chiuso' ? ', chiuso' : st === 'full' ? ', pieno' : st === 'busy' ? ', alcuni orari già prenotati' : '') + (x2 ? ', prezzo festivo' : ''));
+      btn.setAttribute('aria-label', dayLabel(v) + (label === 'chiuso' ? ', chiuso' : st === 'full' ? ', pieno' : st === 'busy' ? ', alcuni orari già prenotati' : '') + (x2 ? (state.multipliers[v] < 1 ? ', promo ' + multLabel(state.multipliers[v]) : ', prezzo festivo') : ''));
       if (x2) anyX2 = true;
       if (st === 'busy') anyBusy = true;
       daysEl.appendChild(btn);
@@ -1168,7 +1172,7 @@
     moreDaysEl.hidden = weeks >= totalWeeks;
     $('bkDayHint').innerHTML = 'Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiuso' +
       (anyBusy ? '<br><i class="busy-key"></i>già qualche prenotazione' : '') +
-      (anyX2 ? (anyBusy ? ' · ' : '<br>') + '<span class="x2t">x2</span> festivo, prezzo doppio' : '');
+      (anyX2 ? (anyBusy ? ' · ' : '<br>') + '<span class="x2t">-20%</span> promo di Natale e Capodanno' : '');
   }
   function loadDays() {
     if (!state.firstOpen || !state.last) return;

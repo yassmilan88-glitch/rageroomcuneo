@@ -67,12 +67,15 @@ export const VENUE_ADDRESS_NOTE = "L'indirizzo esatto te lo comunichiamo prima d
 export const CLOSED_DATES: string[] = [];
 /** Giorni di apertura extra, fuori dai giorni normali (lunedì e martedì delle feste). */
 export const EXTRA_OPEN_DATES = ["2026-12-28", "2026-12-29"];
-/** Giorni a prezzo maggiorato: data → moltiplicatore del totale (Natale e Capodanno a prezzo doppio). */
+/**
+ * Giorni con prezzo diverso: data → moltiplicatore del totale.
+ * Natale e Capodanno in promo: 0.8 = 20% in meno (prima era prezzo doppio).
+ */
 export const PRICE_MULTIPLIERS: Record<string, number> = {
-  "2026-12-24": 2,
-  "2026-12-25": 2,
-  "2026-12-31": 2,
-  "2027-01-01": 2,
+  "2026-12-24": 0.8,
+  "2026-12-25": 0.8,
+  "2026-12-31": 0.8,
+  "2027-01-01": 0.8,
 };
 
 /**
@@ -287,7 +290,8 @@ export function priceCentsFor(packageId: string, people: number): number {
 export function totalCentsFor(packageId: string, people: number, extras: Extras, date?: string): number {
   const base = priceCentsFor(packageId, people);
   if (!base) return 0;
-  return (base + extrasCents(extras)) * (date ? priceMultiplierFor(date) : 1);
+  // Arrotondato al centesimo: con lo sconto (es. ×0.8) Stripe vuole un intero.
+  return Math.round((base + extrasCents(extras)) * (date ? priceMultiplierFor(date) : 1));
 }
 
 /**
@@ -518,4 +522,4 @@ export const OPENING_HOURS_LABEL =
 
 /** Avviso sulle feste mostrato nel sito e nelle email. */
 export const HOLIDAY_HOURS_LABEL =
-  "Feste: aperti anche lunedì 28 e martedì 29 dicembre · 24 e 31 dicembre fino alle 19:00 · 24, 25, 31 dicembre e 1° gennaio prezzo doppio";
+  "Feste: aperti anche lunedì 28 e martedì 29 dicembre · 24 e 31 dicembre fino alle 19:00 · 24, 25, 31 dicembre e 1° gennaio sessioni al 20% in meno";
