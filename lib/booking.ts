@@ -212,8 +212,9 @@ export const DEFAULT_PACKAGE: PackageId = "base";
 /** Il prezzo a testa scende di 5 € per ogni persona in più (Plus: 40, 35, 30, 25, 20 € a testa). */
 export const GROUP_STEP_CENTS = 500;
 /** Extra a tendina in prenotazione: minuti in più e oggetti grandi in più. */
-export const EXTRA_MINUTES_OPTIONS = [0, 5, 10];
-export const EXTRA_CENTS_PER_5_MINUTES = 1000;
+/** Tempo in più: minuti → prezzo in centesimi (per sessione, non a persona). */
+export const EXTRA_MINUTES_PRICES: Record<number, number> = { 5: 1000, 10: 2000, 15: 1200, 20: 1500, 60: 5000 };
+export const EXTRA_MINUTES_OPTIONS = [0, ...Object.keys(EXTRA_MINUTES_PRICES).map(Number)];
 export const EXTRA_BIG_MAX = 3;
 export const EXTRA_BIG_CENTS = 2500;
 
@@ -232,7 +233,7 @@ export function isValidExtras(extras: Extras): boolean {
 }
 
 export function extrasCents(extras: Extras): number {
-  return (extras.minutes / 5) * EXTRA_CENTS_PER_5_MINUTES + extras.big * EXTRA_BIG_CENTS;
+  return (EXTRA_MINUTES_PRICES[extras.minutes] ?? 0) + extras.big * EXTRA_BIG_CENTS;
 }
 
 /** Descrizione breve degli extra, vuota se non ce ne sono. */
@@ -375,6 +376,12 @@ export function isOpenDay(date: string): boolean {
 export function closingMinutesFor(date: string): number {
   if (EARLY_CLOSING[date]) return EARLY_CLOSING[date];
   return LATE_WEEKDAYS.includes(weekdayOf(date)) ? LATE_CLOSING_MINUTES : CLOSING_MINUTES;
+}
+
+/** Vero se una sessione che inizia a `time` e dura `minutes` finisce dopo la chiusura. */
+export function endsAfterClosing(date: string, time: string, minutes: number): boolean {
+  const start = minutesFromTime(time);
+  return start === null || start + minutes > closingMinutesFor(date);
 }
 
 export function closingTimeFor(date: string): string {
