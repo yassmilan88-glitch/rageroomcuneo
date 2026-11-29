@@ -26,7 +26,6 @@ import {
   bookingMinutes,
   closingTimeFor,
   dateRejectionReason,
-  endsAfterClosing,
   firstBookableDate,
   firstOpenBookableDate,
   formatDateIt,
@@ -196,8 +195,7 @@ export default async (req: Request) => {
 
   const slots = slotTimes.map((time) => {
     const past = isSlotInPast(requestedDate, time);
-    // Con il tempo in più la sessione deve comunque finire entro la chiusura.
-    const reserved = isReservedSlot(requestedDate, time, minutes) || endsAfterClosing(requestedDate, time, minutes);
+    const reserved = isReservedSlot(requestedDate, time, minutes);
     const rooms: Record<string, boolean> = {};
     for (const room of ROOMS) {
       rooms[room.id] = !past && !reserved && !overlapsAny(time, minutes, heldByRoom[room.id]);

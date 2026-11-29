@@ -8,7 +8,6 @@ import {
   dateRejectionReason,
   discountNoteMarker,
   discountedCents,
-  endsAfterClosing,
   extrasLabel,
   findDiscountCode,
   formatDateIt,
@@ -89,9 +88,6 @@ export default async (req: Request) => {
   const sessionMinutes = pkg.minutes + extras.minutes;
   if (isReservedSlot(date, time, sessionMinutes)) {
     return badRequest(`Alle ${time} è già occupato. Scegli un altro orario.`, 409);
-  }
-  if (endsAfterClosing(date, time, sessionMinutes)) {
-    return badRequest(`Con il tempo in più, alle ${time} si finirebbe dopo la chiusura. Scegli un orario prima.`);
   }
 
   if (name.length < 2 || name.length > 80) return badRequest("Inserisci il tuo nome e cognome.");

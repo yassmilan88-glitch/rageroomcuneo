@@ -378,12 +378,6 @@ export function closingMinutesFor(date: string): number {
   return LATE_WEEKDAYS.includes(weekdayOf(date)) ? LATE_CLOSING_MINUTES : CLOSING_MINUTES;
 }
 
-/** Vero se una sessione che inizia a `time` e dura `minutes` finisce dopo la chiusura. */
-export function endsAfterClosing(date: string, time: string, minutes: number): boolean {
-  const start = minutesFromTime(time);
-  return start === null || start + minutes > closingMinutesFor(date);
-}
-
 export function closingTimeFor(date: string): string {
   return toTime(closingMinutesFor(date));
 }
