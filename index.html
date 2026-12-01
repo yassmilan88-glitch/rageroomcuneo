@@ -134,6 +134,9 @@
   .hero h1{ font-size: clamp(48px, 12vw, 108px); }
   .hero h1 .l2{ color: var(--pink); -webkit-text-stroke: 1px rgba(255,255,255,0.15); }
   .hero p{ margin-top:20px; font-size: clamp(16px,3vw,19px); color:#d8d5cc; max-width:480px; }
+  .home-social{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .home-social a, #bkMonth{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--panel)}
+  #bkMonth{margin-bottom:12px;font:inherit}
   .hero-ctas{ display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
   /* Pulsante Prenota: alone di luce netto che pulsa (come un'ombra luminosa) + riflesso che scorre. */
   .btn-glow{ position:relative; overflow:hidden; animation:ledPulse 3.6s ease-in-out infinite; }
@@ -607,6 +610,8 @@
 
 <section class="hero">
   <div class="hero-inner">
+    <div class="home-social"><a href="https://www.instagram.com/rageroomcuneo/" target="_blank" rel="noopener"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="color:#E1306C;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg>Instagram</span></a>
+      <a href="https://www.tiktok.com/@rage.room.cuneo" target="_blank" rel="noopener"><span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="color:#fff;flex-shrink:0"><path fill="currentColor" d="M14 2h3c.4 3 2 4.7 5 5v3a9 9 0 0 1-5-1.6v8a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg>TikTok</span></a></div>
     <div class="eyebrow">Apertura sabato 19 dicembre · Madonna dell'Olmo</div>
     <h1 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Rompi tutto.<br><span class="l2">Divertiti.</span></h1>
     <p>La prima rage room di Cuneo: una stanza tutta per voi, mazze in mano e 15 minuti per rompere bottiglie, piatti e vecchia elettronica. Da fare con gli amici, in coppia o per una festa diversa dal solito. Aperti dal mercoledì alla domenica dalle 14:00, sabato e domenica fino a mezzanotte.</p>
@@ -803,9 +808,10 @@
       <div class="bk-block" id="bkDayBlock">
         <div class="bk-label"><span class="bk-n">3</span>Giorno</div>
         <p class="bk-live" id="bkLive" hidden><i aria-hidden="true"></i><span id="bkLiveText"></span></p>
+        <select id="bkMonth" aria-label="Scegli mese e anno" hidden></select>
         <div class="bk-days" id="bkDays" aria-live="polite"></div>
-        <button type="button" class="bk-link" id="bkMoreDays" hidden>Altre settimane</button>
-        <p class="bk-hint" id="bkDayHint">Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiuso</p>
+
+        <p class="bk-hint" id="bkDayHint">Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiusi salvo festività e aperture speciali</p>
       </div>
 
       <!-- 4. Orario: compare dopo aver scelto il giorno -->
@@ -989,7 +995,7 @@
         </div>
         <div class="contact-row">
           <div class="ic">🕒</div>
-          <div><h4>Orari</h4><div class="val" style="font-weight:600; font-size:15px; color:var(--dim);">Mer, Gio, Ven: 14:00 – 22:00<br>Sab e Dom: 14:00 – 00:00<br>Lunedì e martedì chiusi<br>Feste: aperti anche 28 e 29 dicembre, 24 e 31 dicembre fino alle 19; 24, 25, 31 dicembre e 1° gennaio sessioni al 20% in meno</div></div>
+          <div><h4>Orari</h4><div class="val" style="font-weight:600; font-size:15px; color:var(--dim);">Mer, Gio, Ven: 14:00 – 22:00<br>Sab e Dom: 14:00 – 00:00<br>Lunedì e martedì chiusi salvo festività e aperture speciali<br>Feste: aperti anche 28 e 29 dicembre, 24 e 31 dicembre fino alle 19; 24, 25, 31 dicembre e 1° gennaio sessioni al 20% in meno</div></div>
         </div>
         <div class="contact-row">
           <div class="ic">📅</div>
@@ -1117,7 +1123,7 @@
   var state = {
     people: 1, pkg: 'base', big: 0, minutes: 0, gift: false,
     date: null, dateLabel: '', time: null, slots: [], loading: false, busy: false,
-    first: null, firstOpen: null, last: null, days: {}, daysReady: false, weeks: 3,
+    first: null, firstOpen: null, last: null, days: {}, daysReady: false,
     openWeekdays: [3, 4, 5, 6, 0],
     closedDates: [],
     multipliers: { '2026-12-24': 0.8, '2026-12-25': 0.8, '2026-12-31': 0.8, '2027-01-01': 0.8 },
@@ -1125,7 +1131,7 @@
   };
 
   var dayBlock = $('bkDayBlock'), timeBlock = $('bkTimeBlock'), dataBlock = $('bkDataBlock');
-  var daysEl = $('bkDays'), moreDaysEl = $('bkMoreDays'), slotsEl = $('bkSlots');
+  var daysEl = $('bkDays'), monthEl = $('bkMonth'), slotsEl = $('bkSlots');
   var errEl = $('bkError'), submitEl = $('bkSubmit'), formEl = $('bkForm');
   var nameEl = $('bkName'), phoneEl = $('bkPhone'), emailEl = $('bkEmail'), notesEl = $('bkNotes'), voucherEl = $('bkVoucher');
   var giftBtn = $('bkGift'), giftBlock = $('bkGiftBlock'), extrasEl = $('bwExtras');
@@ -1273,22 +1279,33 @@
   }
   // Calendario a settimane (lun → dom): i giorni chiusi restano al loro posto, grigi.
   function mondayOf(v) { return addDays(v, -((weekday(v) + 6) % 7)); }
-  function weeksBetween(a, b) { var pa = parseIso(a), pb = parseIso(b); return Math.round((Date.UTC(pb.y, pb.m, pb.d) - Date.UTC(pa.y, pa.m, pa.d)) / 604800000); }
   function renderDays() {
     daysEl.textContent = '';
     var head = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
     head.forEach(function (h) { var d = document.createElement('div'); d.className = 'bk-dow'; d.textContent = h; daysEl.appendChild(d); });
     if (!state.firstOpen) {
       for (var s = 0; s < 14; s++) { var sk = document.createElement('div'); sk.className = 'bk-day-skel'; daysEl.appendChild(sk); }
-      moreDaysEl.hidden = true;
+      monthEl.hidden = true;
       return;
     }
-    var start = mondayOf(state.firstOpen);
-    var totalWeeks = weeksBetween(start, mondayOf(state.last)) + 1;
-    if (state.date) state.weeks = Math.max(state.weeks, weeksBetween(start, mondayOf(state.date)) + 1);
-    var weeks = Math.min(state.weeks, totalWeeks), anyX2 = false, anyBusy = false;
-    for (var i = 0; i < weeks * 7; i++) {
+    if (!monthEl.options.length) {
+      var first = parseIso(state.firstOpen);
+      var lastYear = parseIso(state.last).y;
+      for (var year = first.y; year <= lastYear; year++) {
+        for (var month = year === first.y ? first.m : 0; month < 12; month++) {
+          var date = new Date(Date.UTC(year, month, 1));
+          var label = date.toLocaleDateString('it-IT', {month:'long', year:'numeric', timeZone:'UTC'});
+          monthEl.add(new Option(label, date.toISOString().slice(0, 7)));
+        }
+      }
+    }
+    monthEl.hidden = false;
+    var monthStart = monthEl.value + '-01', start = mondayOf(monthStart);
+    var anyX2 = false, anyBusy = false;
+    for (var i = 0; i < 42; i++) {
       var v = addDays(start, i), p = parseIso(v);
+      if (v < monthStart) { daysEl.appendChild(document.createElement('span')); continue; }
+      if (v.slice(0, 7) !== monthEl.value) break;
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'bk-chip bk-day';
       btn.setAttribute('data-date', v);
@@ -1308,10 +1325,11 @@
       if (st === 'busy') anyBusy = true;
       daysEl.appendChild(btn);
     }
-    moreDaysEl.hidden = weeks >= totalWeeks;
-    $('bkDayHint').innerHTML = 'Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiuso' +
+
+    $('bkDayHint').innerHTML = 'Aperti mer–dom dalle 14:00 (sab e dom fino a mezzanotte), lun e mar chiusi salvo festività e aperture speciali' +
       (anyBusy ? '<br><i class="busy-key"></i>già qualche prenotazione' : '') +
       (anyX2 ? (anyBusy ? ' · ' : '<br>') + '<span class="x2t">-20%</span> promo di Natale e Capodanno' : '');
+    if (monthStart > state.last) $('bkDayHint').textContent = 'Prenotazioni non ancora aperte per questo mese.';
   }
   function loadDays() {
     if (!state.firstOpen || !state.last) return;
@@ -1334,7 +1352,7 @@
       renderDays();
     });
   }
-  moreDaysEl.addEventListener('click', function () { state.weeks += 3; renderDays(); });
+  monthEl.addEventListener('change', function () { clearDate(); renderDays(); renderBar(); });
   daysEl.addEventListener('click', function (ev) {
     var btn = ev.target.closest('.bk-day'); if (!btn || btn.disabled) return;
     state.date = btn.getAttribute('data-date'); state.dateLabel = '';
