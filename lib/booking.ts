@@ -46,8 +46,7 @@ export const BOOKING_OPEN_DATE = "2026-12-19";
  * pronti ad aprire davvero le prenotazioni.
  */
 export const BOOKING_LIVE = true;
-/** Finestra di prenotazione: 90 giorni in avanti. */
-export const BOOKING_WINDOW_DAYS = 90;
+export const BOOKING_END_DATE = "2027-03-31";
 
 export const TIMEZONE = "Europe/Rome";
 
@@ -66,7 +65,7 @@ export const VENUE_ADDRESS_NOTE = "L'indirizzo esatto te lo comunichiamo prima d
 /** Giorni di chiusura straordinaria. */
 export const CLOSED_DATES: string[] = [];
 /** Giorni di apertura extra, fuori dai giorni normali (lunedì e martedì delle feste). */
-export const EXTRA_OPEN_DATES = ["2026-12-28", "2026-12-29"];
+export const EXTRA_OPEN_DATES = ["2026-12-28", "2026-12-29", "2027-03-29"];
 /**
  * Giorni con prezzo diverso: data → moltiplicatore del totale.
  * Natale e Capodanno in promo: 0.8 = 20% in meno (prima era prezzo doppio).
@@ -447,8 +446,8 @@ export function firstBookableDate(today = nowInTimezone().date): string {
   return today > BOOKING_OPEN_DATE ? today : BOOKING_OPEN_DATE;
 }
 
-export function lastBookableDate(today = nowInTimezone().date): string {
-  return addDays(firstBookableDate(today), BOOKING_WINDOW_DAYS);
+export function lastBookableDate(): string {
+  return BOOKING_END_DATE;
 }
 
 /** Primo giorno prenotabile in cui siamo effettivamente aperti (per il calendario). */
@@ -465,8 +464,8 @@ export function dateRejectionReason(date: string): string | null {
   if (date < firstBookableDate(today)) {
     return `Le prenotazioni sono disponibili a partire dal ${formatDateIt(firstBookableDate(today))}.`;
   }
-  if (date > lastBookableDate(today)) {
-    return "Questa data è troppo lontana: puoi prenotare fino a 90 giorni in anticipo.";
+  if (date > lastBookableDate()) {
+    return "Le prenotazioni sono aperte fino al 31 marzo 2027 incluso.";
   }
   if (CLOSED_DATES.includes(date)) {
     return "In questo giorno siamo chiusi per le feste. Scegli un'altra data.";
@@ -518,7 +517,7 @@ export function formatDateIt(date: string): string {
 
 /** Riepilogo degli orari mostrato nel sito e nelle email. */
 export const OPENING_HOURS_LABEL =
-  "Mercoledì–venerdì 14:00–22:00 · Sabato e domenica 14:00–00:00 · Lunedì e martedì chiusi";
+  "Mercoledì–venerdì 14:00–22:00 · Sabato e domenica 14:00–00:00 · Lunedì e martedì chiusi salvo festività e aperture speciali";
 
 /** Avviso sulle feste mostrato nel sito e nelle email. */
 export const HOLIDAY_HOURS_LABEL =
