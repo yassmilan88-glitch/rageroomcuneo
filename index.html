@@ -596,7 +596,11 @@
   .hero .holiday-gift p{margin:10px 0 15px;font:500 clamp(13px,3.3vw,16px)/1.4 Inter,sans-serif;color:white}
   .holiday-gift a{display:inline-flex;align-items:center;gap:8px;border-radius:30px;background:#ffda22;color:#090909;text-decoration:none;padding:10px 14px;font:800 13px/1.2 Inter,sans-serif}
 </style>
-</head>
+<style>
+.hero-ctas .hero-book{background:var(--yellow);color:#101010;box-shadow:none}
+.bk-extras summary::before,.bk-extras[open] summary::before{display:none}
+.bk-form .contact-note{grid-column:1/-1;margin:0;color:#d7d7da;font-size:14px;line-height:1.45}
+</style></head>
 <body>
 
 <header>
@@ -633,7 +637,7 @@
       <div class="cd-txt">all'apertura</div>
     </div>
     <div class="hero-ctas">
-      <a href="#prenota" class="btn btn-primary btn-glow">Prenota la tua sessione</a>
+      <a href="#prenota" class="btn hero-book">Prenota la tua sessione</a>
     </div>
     <aside class="holiday-gift" aria-labelledby="holidayTitle">
       <h2 id="holidayTitle">A Natale<br>regala<br><span>un’esperienza</span></h2>
@@ -642,7 +646,7 @@
     </aside>
     <div class="promo-box">
       <button type="button" class="promo-toggle" id="promoToggle" aria-expanded="false" aria-controls="promoList">
-        <span>🎁 Promo attive <span class="promo-count" id="promoCount"></span></span><span class="about-ic" aria-hidden="true">+</span>
+        <span>🎁 Promo attive <span class="promo-count" id="promoCount"></span></span>
       </button>
       <ul class="promo-list" id="promoList" hidden>
         <li>🎥 I primi 50 prenotati ricevono in omaggio il video POV della sessione girato con la GoPro.</li>
@@ -686,7 +690,7 @@
 <section id="come-funziona" class="sec-compact">
   <div class="wrap">
     <div class="about-toggles about-single">
-      <button type="button" class="about-btn" aria-expanded="false" aria-controls="howPanel">Come funziona<span class="about-ic" aria-hidden="true">+</span></button>
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="howPanel">Come funziona</button>
     </div>
     <div class="about-panel" id="howPanel" hidden>
       <div class="steps steps-sm">
@@ -806,6 +810,10 @@
             <input id="gfEmail" type="email" autocomplete="email" inputmode="email" placeholder="Qui ti mandiamo il buono" required>
           </div>
           <div class="field full">
+            <label for="gfPhone">Il tuo telefono</label>
+            <input id="gfPhone" type="tel" autocomplete="tel" maxlength="32" required>
+          </div>
+          <div class="field full">
             <label for="gfRecipient">A chi lo regali</label>
             <input id="gfRecipient" type="text" autocomplete="off" placeholder="Nome di chi riceve il regalo" required>
           </div>
@@ -816,6 +824,7 @@
               <textarea id="gfMessage" maxlength="300" placeholder="Es. Per quando il capo ti fa impazzire. Buon Natale!"></textarea>
             </div>
           </details>
+          <p class="contact-note">Zero spam. Usiamo i tuoi recapiti solo per il buono regalo.</p>
         </form>
         <p class="bk-hint">Il buono vale 12 mesi: lo stampi o lo mandi su WhatsApp.</p>
       </div>
@@ -863,6 +872,7 @@
               <textarea id="bkNotes" maxlength="400" placeholder="Compleanno, addio al nubilato, richieste particolari…"></textarea>
             </div>
           </details>
+          <p class="contact-note">Zero spam. Usiamo i tuoi recapiti solo per la prenotazione.</p>
         </form>
         <p class="bk-golden"><span class="bk-golden-k">La regola più importante di tutte</span><strong>Venite&nbsp;carichi&nbsp;🔥</strong></p>
         <details class="bk-rules">
@@ -943,8 +953,8 @@
 <section id="chi-siamo" class="sec-compact">
   <div class="wrap">
     <div class="about-toggles">
-      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutChi">Chi siamo<span class="about-ic" aria-hidden="true">+</span></button>
-      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutMission">Mission<span class="about-ic" aria-hidden="true">+</span></button>
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutChi">Chi siamo</button>
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="aboutMission">Mission</button>
     </div>
     <div class="about-panel" id="aboutChi" hidden>
       <p>Tutto è partito da un video online, ricondiviso da un amico ed ex collega: una stanza, una mazza e un sacco di roba da rompere. Da anni facciamo traslochi e sgomberi in provincia, e guardandolo ci siamo detti che la roba da rompere ce l'avevamo già: piatti, bicchieri, elettrodomestici e mobili che altrimenti finirebbero in discarica.</p>
@@ -1033,7 +1043,7 @@
 <section id="privacy" class="sec-compact">
   <div class="wrap">
     <div class="about-toggles about-single">
-      <button type="button" class="about-btn" aria-expanded="false" aria-controls="privacyPanel">Privacy<span class="about-ic" aria-hidden="true">+</span></button>
+      <button type="button" class="about-btn" aria-expanded="false" aria-controls="privacyPanel">Privacy</button>
     </div>
     <div class="about-panel privacy-text" id="privacyPanel" hidden>
       <p class="privacy-box"><strong>In breve:</strong> usiamo i tuoi dati solo per gestire la tua prenotazione. Niente newsletter, niente pubblicità, niente spam. Non vendiamo e non cediamo i tuoi dati a nessuno.</p>
@@ -1045,7 +1055,7 @@
       <ul>
         <li><b>Prenotazione:</b> nome e cognome, telefono, email, eventuali note, giorno, orario, pacchetto ed extra scelti.</li>
         <li><b>Pagamento:</b> lo gestisce Stripe. Noi vediamo solo importo ed esito, mai i dati della tua carta.</li>
-        <li><b>Buono regalo:</b> email di chi lo acquista, nome di chi lo riceve ed eventuale messaggio.</li>
+        <li><b>Buono regalo:</b> nome, email e telefono di chi lo acquista, nome di chi lo riceve ed eventuale messaggio.</li>
         <li><b>Contatti:</b> quello che ci scrivi su WhatsApp, per email o al telefono, solo se ci contatti tu.</li>
         <li><b>In sede:</b> la liberatoria firmata prima della sessione. Per i primi 50 prenotati, il video della sessione girato con la GoPro, che consegniamo solo a te.</li>
         <li><b>Navigazione:</b> come ogni sito, i server registrano per breve tempo dati tecnici (ad esempio l'indirizzo IP) per sicurezza e corretto funzionamento.</li>
@@ -1569,11 +1579,13 @@
   function submitGift() {
     if (gfBuyer.value.trim().length < 2) return fail('Scrivi il tuo nome.', gfBuyer);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(gfEmail.value.trim())) return fail('Scrivi un\'email valida: lì ti mandiamo il buono.', gfEmail);
+    var giftPhone = $('gfPhone');
+    if (!/^[+\d\s().-]+$/.test(giftPhone.value) || !/^\d{8,15}$/.test(giftPhone.value.replace(/\D/g, ''))) return fail('Scrivi un numero di telefono valido.', giftPhone);
     if (!gfRecipient.value.trim()) return fail('Scrivi il nome di chi riceve il regalo.', gfRecipient);
     state.busy = true; submitEl.disabled = true; submitEl.textContent = 'Apro il pagamento…';
     fetch('/api/buono', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ package: state.pkg, people: state.people, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim() })
+      body: JSON.stringify({ package: state.pkg, people: state.people, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), buyerPhone: giftPhone.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim() })
     })
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (r) {
