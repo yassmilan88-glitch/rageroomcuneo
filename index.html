@@ -601,14 +601,22 @@
   width:fit-content;max-width:100%;min-height:44px;padding:10px 20px;
   align-self:flex-start;justify-content:center;font-size:14px;line-height:1.2;
   background:var(--yellow);color:#101010;
-  box-shadow:0 0 9px 1px rgba(255,205,0,.25);
-  animation:bookingHalo 2.8s ease-in-out infinite alternate;
+  position:relative;isolation:isolate;overflow:visible;
+  box-shadow:0 0 10px 2px rgba(255,199,0,.7);
+}
+.hero-book::before{
+  content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;
+  border-radius:inherit;border:2px solid #ffda30;
+  box-shadow:0 0 13px 5px rgba(255,194,0,.9);
+  animation:bookingHalo 1.65s ease-out infinite;
 }
 @keyframes bookingHalo{
-  from{box-shadow:0 0 7px 1px rgba(255,205,0,.18)}
-  to{box-shadow:0 0 22px 5px rgba(255,205,0,.48)}
+  0%{transform:scale(1);opacity:.95}
+  75%,100%{transform:scale(1.10,1.46);opacity:0}
 }
-@media(prefers-reduced-motion:reduce){.hero-ctas .hero-book{animation:none}}
+@media(prefers-reduced-motion:reduce){
+  .hero-book::before{animation:none;opacity:.65}
+}
 .bk-extras summary::before,.bk-extras[open] summary::before{display:none}
 .bk-form .contact-note{grid-column:1/-1;margin:0;color:#d7d7da;font-size:14px;line-height:1.45}
 </style></head>
