@@ -597,7 +597,18 @@
   .holiday-gift a{display:inline-flex;align-items:center;gap:8px;border-radius:30px;background:#ffda22;color:#090909;text-decoration:none;padding:10px 14px;font:800 13px/1.2 Inter,sans-serif}
 </style>
 <style>
-.hero-ctas .hero-book{background:var(--yellow);color:#101010;box-shadow:none}
+.hero-ctas .hero-book{
+  width:fit-content;max-width:100%;min-height:44px;padding:10px 20px;
+  align-self:flex-start;justify-content:center;font-size:14px;line-height:1.2;
+  background:var(--yellow);color:#101010;
+  box-shadow:0 0 9px 1px rgba(255,205,0,.25);
+  animation:bookingHalo 2.8s ease-in-out infinite alternate;
+}
+@keyframes bookingHalo{
+  from{box-shadow:0 0 7px 1px rgba(255,205,0,.18)}
+  to{box-shadow:0 0 22px 5px rgba(255,205,0,.48)}
+}
+@media(prefers-reduced-motion:reduce){.hero-ctas .hero-book{animation:none}}
 .bk-extras summary::before,.bk-extras[open] summary::before{display:none}
 .bk-form .contact-note{grid-column:1/-1;margin:0;color:#d7d7da;font-size:14px;line-height:1.45}
 </style></head>
