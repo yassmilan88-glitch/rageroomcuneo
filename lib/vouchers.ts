@@ -140,6 +140,7 @@ function voucherPeopleLabel(voucher: Voucher): string {
 /* ------------------------------------------------------------------ */
 
 export interface VoucherPurchase {
+  buyerPhone?: string;
   pkg: Package;
   people: number;
   buyerName: string;
@@ -166,6 +167,7 @@ export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<
     package: purchase.pkg.id,
     people: String(people),
     buyer_name: purchase.buyerName.slice(0, 80),
+    ...(purchase.buyerPhone ? { buyer_phone: purchase.buyerPhone } : {}),
     buyer_email: purchase.buyerEmail.slice(0, 200),
     recipient_name: purchase.recipientName.slice(0, 80),
     message: purchase.message.slice(0, 300),
