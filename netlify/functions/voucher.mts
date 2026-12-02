@@ -34,6 +34,10 @@ export default async (req: Request) => {
 
   const buyerName = asText(payload.buyerName);
   const buyerEmail = asText(payload.buyerEmail);
+  const buyerPhone = asText(payload.buyerPhone);
+  if (buyerPhone.length > 32 || !/^[+\d\s().-]+$/.test(buyerPhone) || !/^\d{8,15}$/.test(buyerPhone.replace(/\D/g, ""))) {
+    return badRequest("Scrivi un numero di telefono valido.");
+  }
   const recipientName = asText(payload.recipientName);
   const message = asText(payload.message).replace(/\s+/g, " ").slice(0, 300);
 
@@ -49,6 +53,7 @@ export default async (req: Request) => {
       people,
       buyerName,
       buyerEmail,
+      buyerPhone,
       recipientName,
       message,
       origin: new URL(req.url).origin || process.env.URL || "",
