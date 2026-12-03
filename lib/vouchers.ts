@@ -17,6 +17,9 @@ import {
   packageContentsFor,
   priceCentsFor,
   type Package,
+  type Extras,
+  extrasLabel,
+  totalCentsFor,
 } from "./booking.js";
 import {
   C,
@@ -93,13 +96,14 @@ export function voucherFromPaymentIntent(pi: Stripe.PaymentIntent): Voucher | nu
   const meta = pi.metadata || {};
   if (meta.kind !== "voucher" || !meta.voucher_code) return null;
   const pkg = getPackage(meta.package || "");
+  const extras = { minutes: Number(meta.extra_minutes) || 0, big: Number(meta.extra_big) || 0 };
   const purchased = new Date(pi.created * 1000);
   return {
     code: meta.voucher_code,
     packageId: pkg?.id ?? meta.package ?? "",
     packageName: pkg ? `Pacchetto ${pkg.name}` : meta.package ?? "",
-    minutes: pkg?.minutes ?? 15,
-    contents: pkg ? packageContentsFor(pkg, Number(meta.people) || 1) : "",
+    minutes: (pkg?.minutes ?? 15) + extras.minutes,
+    contents: [pkg ? packageContentsFor(pkg, Number(meta.people) || 1) : "", extrasLabel(extras)].filter(Boolean).join(" · "),
     people: Number(meta.people) || 1,
     valueCents: pi.amount_received || pi.amount,
     buyerName: meta.buyer_name || "",
@@ -140,6 +144,7 @@ function voucherPeopleLabel(voucher: Voucher): string {
 /* ------------------------------------------------------------------ */
 
 export interface VoucherPurchase {
+  extras: Extras;
   buyerPhone?: string;
   pkg: Package;
   people: number;
@@ -157,7 +162,7 @@ export function voucherPriceCents(pkg: Package, people: number): number {
 export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<{ url: string; code: string }> {
   const stripe = getStripe();
   const code = generateVoucherCode();
-  const amount = voucherPriceCents(purchase.pkg, purchase.people);
+  const amount = totalCentsFor(purchase.pkg.id, purchase.people, purchase.extras);
   const people = purchase.people;
 
   // Stripe accetta metadati fino a 500 caratteri per valore.
@@ -166,6 +171,8 @@ export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<
     voucher_code: code,
     package: purchase.pkg.id,
     people: String(people),
+    extra_minutes: String(purchase.extras.minutes),
+    extra_big: String(purchase.extras.big),
     buyer_name: purchase.buyerName.slice(0, 80),
     ...(purchase.buyerPhone ? { buyer_phone: purchase.buyerPhone } : {}),
     buyer_email: purchase.buyerEmail.slice(0, 200),
@@ -187,7 +194,7 @@ export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<
           unit_amount: amount,
           product_data: {
             name: `Buono regalo Pacchetto ${purchase.pkg.name} — Rage Room Cuneo`,
-            description: `${purchase.pkg.minutes} minuti, ${packageContentsFor(purchase.pkg, purchase.people)}, ${peopleText}. Per ${purchase.recipientName}. Valido ${VOUCHER_VALID_MONTHS} mesi.`,
+            description: `${purchase.pkg.minutes} minuti, ${packageContentsFor(purchase.pkg, purchase.people)}, ${peopleText}${purchase.extras.minutes || purchase.extras.big ? " · " + extrasLabel(purchase.extras) : ""}. Per ${purchase.recipientName}. Valido ${VOUCHER_VALID_MONTHS} mesi.`,
           },
         },
       },
@@ -257,7 +264,7 @@ export function voucherEmailHtml(voucher: Voucher): string {
 
     <tr><td style="padding:0 28px 22px;font-family:${FONT};font-size:14px;line-height:1.6;color:#d8d5cc;">
       <strong style="color:${C.text};text-transform:uppercase;font-size:12px;letter-spacing:1px;">Come si usa</strong><br>
-      Si prenota su <a href="https://rageroomcuneo.it/#prenota" style="color:${C.yellow};text-decoration:none;">rageroomcuneo.it</a> scegliendo pacchetto, persone, giorno e orario, e si scrive il codice nel campo del buono regalo.
+      Si prenota su <a href="https://rageroomcuneo.it/#prenota" style="color:${C.yellow};text-decoration:none;">rageroomcuneo.it</a> scegliendo pacchetto, persone, eventuali extra indicati sul buono, giorno e orario, e si scrive il codice nel campo del buono regalo.
       Se il buono copre tutto non si paga nulla; con un pacchetto più grande o più persone la differenza si paga online al momento della prenotazione.<br>
       📍 ${escapeHtml(VENUE_AREA)}
     </td></tr>

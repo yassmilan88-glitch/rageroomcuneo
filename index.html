@@ -1216,9 +1216,7 @@ html:not(.xmas) .booking-hat{display:none}
   /* Etichetta del giorno a prezzo diverso: "-20%" se scontato, "x2" se maggiorato. */
   function multLabel(m) { return m < 1 ? '-' + Math.round((1 - m) * 100) + '%' : 'x' + m; }
   function total() {
-    // Il buono regalo vale il pacchetto: extra e prezzo festivo si scelgono quando si prenota.
-    if (state.gift) return packagePrice(state.pkg, state.people);
-    return Math.round((packagePrice(state.pkg, state.people) + (EXTRA_MIN_PRICES[state.minutes] || 0) + state.big * EXTRA_BIG) * multiplier());
+    return Math.round((packagePrice(state.pkg, state.people) + (EXTRA_MIN_PRICES[state.minutes] || 0) + state.big * EXTRA_BIG) * (state.gift ? 1 : multiplier()));
   }
   /* Gli oggetti sono per sessione, non a persona: ogni persona in più aggiunge solo 5 oggetti piccoli. */
   var SMALL_PER_EXTRA_PERSON = 5;
@@ -1241,7 +1239,7 @@ html:not(.xmas) .booking-hat{display:none}
     $('bwTotal').textContent = euro(total());
     var who = state.people + (state.people === 1 ? ' persona' : ' persone');
     if (state.gift) {
-      $('bwSum').textContent = 'Buono regalo · ' + PACKAGES[state.pkg].name + ' · ' + who;
+      $('bwSum').textContent = 'Buono regalo · ' + PACKAGES[state.pkg].name + ' · ' + who + (extrasText() ? ' · ' + extrasText() : '');
       if (!state.busy) submitEl.textContent = 'Paga ' + euro(total());
       return;
     }
@@ -1285,7 +1283,7 @@ html:not(.xmas) .booking-hat{display:none}
 
   /* Regalo: al posto di giorno, orario e dati compaiono i dati del buono. */
   function applyMode() {
-    extrasEl.hidden = state.gift;
+    extrasEl.hidden = false;
     dayBlock.hidden = state.gift;
     timeBlock.hidden = state.gift || !state.date;
     dataBlock.hidden = state.gift || !state.time;
@@ -1614,7 +1612,7 @@ html:not(.xmas) .booking-hat{display:none}
     state.busy = true; submitEl.disabled = true; submitEl.textContent = 'Apro il pagamento…';
     fetch('/api/buono', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ package: state.pkg, people: state.people, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), buyerPhone: giftPhone.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim() })
+      body: JSON.stringify({ package: state.pkg, people: state.people, extraMinutes: state.minutes, extraBig: state.big, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), buyerPhone: giftPhone.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim() })
     })
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (r) {

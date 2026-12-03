@@ -1,5 +1,5 @@
 import type { Config } from "@netlify/functions";
-import { getPackage } from "../../lib/booking.js";
+import { getPackage, isValidExtras } from "../../lib/booking.js";
 import { isPaymentEnabled } from "../../lib/payments.js";
 import { createVoucherCheckout } from "../../lib/vouchers.js";
 
@@ -32,6 +32,9 @@ export default async (req: Request) => {
     return badRequest("Il buono vale da 1 a 5 persone.");
   }
 
+  const extras = { minutes: Number(payload.extraMinutes ?? 0), big: Number(payload.extraBig ?? 0) };
+  if (!isValidExtras(extras)) return badRequest("Extra non validi.");
+
   const buyerName = asText(payload.buyerName);
   const buyerEmail = asText(payload.buyerEmail);
   const buyerPhone = asText(payload.buyerPhone);
@@ -50,6 +53,7 @@ export default async (req: Request) => {
   try {
     const checkout = await createVoucherCheckout({
       pkg,
+      extras,
       people,
       buyerName,
       buyerEmail,
