@@ -130,6 +130,8 @@ export function overlapsAny(time: string, minutes: number, sessions: HeldSession
  * giorno è già completo.
  */
 export function isReservedSlot(date: string, time: string, minutes: number = SESSION_MINUTES): boolean {
+  // Il 27 la fascia prima delle 17 è già prenotata, compreso il riassetto.
+  if (date === "2026-12-27" && time >= "14:00" && time < "17:00") return true;
   if (FULL_DATES.includes(date)) return true;
   const reserved = (RESERVED_SLOTS[date] ?? []).map((start) => ({ time: start, minutes: SESSION_MINUTES }));
   return overlapsAny(time, minutes, reserved);
@@ -141,7 +143,6 @@ export function priceMultiplierFor(date: string): number {
 
 /** Giornate con apertura posticipata: data → orario di apertura in minuti. */
 export const LATE_OPENING: Record<string, number> = {
-  "2026-12-27": 17 * 60,
 };
 
 /** Giornate con chiusura anticipata: data → orario di chiusura in minuti. */
