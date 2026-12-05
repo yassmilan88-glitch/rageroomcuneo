@@ -87,14 +87,18 @@
   .logo{ font-family:'Inter', sans-serif; font-weight:900; font-size:18px; text-transform:uppercase; letter-spacing:0.03em; }
   @media(min-width:400px){ .logo{ font-size:20px; } }
   .logo span{ color: var(--pink); }
-  .xmas-hat{ position:absolute; pointer-events:none; z-index:2; transform:rotate(-14deg); filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  /* Cappellino di Natale appoggiato sulla prima lettera: il bordo bianco sta
+     sopra la lettera (la sfiora appena), centrato, leggermente inclinato. */
+  .hat-on{ position:relative; }
+  .xmas-hat{ position:absolute; pointer-events:none; z-index:2; left:50%; bottom:0.86em; width:0.98em; height:auto;
+    transform:translateX(-50%) rotate(-10deg); transform-origin:50% 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   html:not(.xmas) .xmas-hat{ display:none; }
   html:not(.xmas-promo-on) .xmas-promo{ display:none; }
   html:not(.xmas-promo2-on) .xmas-promo2{ display:none; }
-  .logo, .hero h1, #prenota .section-head h2, #feste h2{ position:relative; }
-  .logo .xmas-hat{ width:1.5em; left:-0.36em; top:-0.62em; }
-  .hero h1 .xmas-hat{ width:0.7em; left:-0.15em; top:-0.27em; }
-  .section-head h2 .xmas-hat, #feste h2 .xmas-hat{ width:0.8em; left:-0.17em; top:-0.34em; }
+  .logo .xmas-hat{ width:1.1em; }
+  .logo span.hat-on{ color:inherit; }
+  /* A Natale i titoli col cappellino si staccano un po' dalla riga sopra, così il cappello non la copre. */
+  html.xmas .hero h1, html.xmas #prenota .section-head h2, html.xmas #feste h2{ padding-top:0.34em; }
   .nav-links{ display:none; gap:22px; font-size:14px; font-weight:600; }
   .nav-actions{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
   .nav-cta{
@@ -132,7 +136,7 @@
   }
   .eyebrow::before{ content:''; width:8px; height:8px; background:var(--pink); border-radius:50%; }
   .hero h1{ font-size: clamp(48px, 12vw, 108px); }
-  .hero h1 .l2{ color: var(--pink); -webkit-text-stroke: 1px rgba(255,255,255,0.15); }
+  .hero h1 .l2{ color: var(--pink); }
   .hero p{ margin-top:20px; font-size: clamp(16px,3vw,19px); color:#d8d5cc; max-width:480px; }
   .nav-social{display:flex;align-items:center}
   .nav-social a{display:grid;place-items:center;width:32px;height:44px}
@@ -602,31 +606,24 @@
   align-self:flex-start;justify-content:center;font-size:14px;line-height:1.2;
   background:var(--yellow);color:#101010;
   position:relative;isolation:isolate;overflow:visible;
-  box-shadow:0 0 10px 2px rgba(255,199,0,.7);
+  box-shadow:0 4px 18px rgba(255,199,0,.28);
+  animation:bookingBreath 3.2s ease-in-out infinite;
 }
-.hero-book::before{
-  content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;
-  border-radius:inherit;border:2px solid #ffda30;
-  box-shadow:0 0 13px 5px rgba(255,194,0,.9);
-  animation:bookingHalo 1.65s ease-out infinite;
-}
-@keyframes bookingHalo{
-  0%{transform:scale(1);opacity:.95}
-  75%,100%{transform:scale(1.10,1.46);opacity:0}
-}
-@keyframes bookingLight{
-  from{opacity:.2}
-  to{opacity:.95}
+/* Luce del pulsante Prenota: un respiro lento e morbido, senza anelli che
+   si allargano o lampeggiano. Attira l'occhio senza dare fastidio. */
+@keyframes bookingBreath{
+  0%,100%{box-shadow:0 4px 18px rgba(255,199,0,.28), 0 0 0 0 rgba(255,199,0,0)}
+  50%{box-shadow:0 6px 26px rgba(255,199,0,.45), 0 0 0 5px rgba(255,199,0,.14)}
 }
 @media(prefers-reduced-motion:reduce){
-  .hero-book::before{animation:bookingLight 1.5s ease-in-out infinite alternate}
+  .hero-ctas .hero-book{animation:none}
 }
 .bk-extras summary::before,.bk-extras[open] summary::before{display:none}
 .bk-form .contact-note{grid-column:1/-1;margin:0;color:#d7d7da;font-size:14px;line-height:1.45}
 </style><style>
 .nav-cta,.hero-book{position:relative;overflow:visible}
 .booking-initial{position:relative}
-.booking-hat{position:absolute;left:50%;bottom:82%;width:1.25em;height:1em;pointer-events:none;transform:translateX(-50%) rotate(-12deg) scaleX(-1);filter:drop-shadow(0 1px 1px #0005)}
+.booking-hat{position:absolute;left:50%;bottom:0.84em;width:1.35em;height:auto;pointer-events:none;transform:translateX(-50%) rotate(-10deg);transform-origin:50% 100%;filter:drop-shadow(0 1px 1px #0005)}
 
 html:not(.xmas) .booking-hat{display:none}
 </style></head>
@@ -634,7 +631,7 @@ html:not(.xmas) .booking-hat{display:none}
 
 <header>
   <nav>
-    <div class="logo"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>RAGE<span>ROOM</span> CUNEO</div>
+    <div class="logo"><span class="hat-on">R<svg class="xmas-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg></span>AGE<span>ROOM</span> CUNEO</div>
     <div class="nav-links">
       <a href="#come-funziona">Come funziona</a>
       <a href="#prenota">Prenota</a>
@@ -645,7 +642,7 @@ html:not(.xmas) .booking-hat{display:none}
     <div class="nav-actions">
       <div class="nav-social"><a href="https://www.instagram.com/rageroomcuneo/" target="_blank" rel="noopener" aria-label="Instagram Rage Room Cuneo"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="color:#E1306C;flex-shrink:0"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/></svg></a>
         <a href="https://www.tiktok.com/@rage.room.cuneo" target="_blank" rel="noopener" aria-label="TikTok Rage Room Cuneo"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" style="color:#fff;flex-shrink:0"><path fill="currentColor" d="M14 2h3c.4 3 2 4.7 5 5v3a9 9 0 0 1-5-1.6v8a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3z"/></svg></a></div>
-      <a href="#prenota" class="nav-cta"><span><span class="booking-initial"><svg class="booking-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>P</span>renota</span></a>
+      <a href="#prenota" class="nav-cta"><span><span class="booking-initial"><svg class="booking-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg>P</span>renota</span></a>
       <a href="https://wa.me/393509736066" class="nav-wa" target="_blank" rel="noopener" aria-label="Scrivici su WhatsApp">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.95-.31-1.64-.6-2.89-1.25-4.78-4.15-4.93-4.34-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.26-.28.57-.36.76-.36h.55c.18 0 .42-.07.65.5.24.58.81 2 .88 2.15.07.15.11.32.02.51-.09.19-.14.31-.28.47-.14.16-.29.36-.42.48-.14.14-.28.29-.13.56.16.28.7 1.16 1.51 1.88 1.04.93 1.92 1.22 2.19 1.36.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.28.37-.23.62-.14.26.09 1.63.77 1.91.91.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg>
         <span class="wa-label">Scrivici</span>
@@ -657,7 +654,7 @@ html:not(.xmas) .booking-hat{display:none}
 <section class="hero">
   <div class="hero-inner">
     <div class="eyebrow">Apertura sabato 19 dicembre · Madonna dell'Olmo</div>
-    <h1 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Rompi tutto.<br><span class="l2">Divertiti.</span></h1>
+    <h1 class="display"><span class="hat-on">R<svg class="xmas-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg></span>ompi tutto.<br><span class="l2">Divertiti.</span></h1>
     <p>La prima rage room di Cuneo: una stanza tutta per voi, mazze in mano e 15 minuti per rompere bottiglie, piatti e vecchia elettronica. Da fare con gli amici, in coppia o per una festa diversa dal solito. Aperti dal mercoledì alla domenica dalle 14:00, sabato e domenica fino a mezzanotte.</p>
     <div class="countdown" id="countdown" hidden>
       <div class="cd-cell"><span class="cd-n" id="cdDays">--</span><span class="cd-l">giorni</span></div>
@@ -666,7 +663,7 @@ html:not(.xmas) .booking-hat{display:none}
       <div class="cd-txt">all'apertura</div>
     </div>
     <div class="hero-ctas">
-      <a href="#prenota" class="btn hero-book"><span><span class="booking-initial"><svg class="booking-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>P</span>renota la tua sessione</span></a>
+      <a href="#prenota" class="btn hero-book"><span><span class="booking-initial"><svg class="booking-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg>P</span>renota la tua sessione</span></a>
     </div>
     <aside class="holiday-gift" aria-labelledby="holidayTitle">
       <h2 id="holidayTitle">A Natale<br>regala<br><span>un’esperienza</span></h2>
@@ -750,7 +747,7 @@ html:not(.xmas) .booking-hat{display:none}
   <div class="wrap">
     <div class="section-head">
       <div class="tag">Prenotazioni</div>
-      <h2 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Prenota online</h2>
+      <h2 class="display"><span class="hat-on">P<svg class="xmas-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg></span>renota online</h2>
       <p>Sessioni da 10 o 15 minuti, kit protezione incluso: più siete, meno paga ognuno. Paghi online e ricevi subito la conferma via email.</p>
     </div>
 
@@ -969,7 +966,7 @@ html:not(.xmas) .booking-hat{display:none}
     <div class="party-card">
       <div>
         <div class="tag">Gruppi</div>
-        <h2 class="display"><svg class="xmas-hat" viewBox="0 0 100 80" aria-hidden="true"><path d="M14 62 C 18 36, 34 14, 58 10 C 72 8, 84 16, 88 30 C 80 24, 70 22, 64 26 C 70 38, 76 50, 80 62 Z" fill="#e3262f"/><path d="M40 20 C 50 14, 62 12, 72 14 C 64 16, 56 20, 50 26 Z" fill="#ff5a5f" opacity=".55"/><rect x="6" y="56" width="82" height="18" rx="9" fill="#fff"/><circle cx="88" cy="32" r="10" fill="#fff"/></svg>Feste, compleanni e addii al celibato</h2>
+        <h2 class="display"><span class="hat-on">F<svg class="xmas-hat" viewBox="0 6 100 70" aria-hidden="true"><path d="M16 62 C 20 38, 36 16, 60 12 C 74 10, 86 18, 90 32 C 84 28, 76 27, 70 30 C 74 40, 79 51, 82 62 Z" fill="#e3262f"/><path d="M70 30 C 74 40, 79 51, 82 62 L 72 62 C 70 50, 68 40, 64 31 Z" fill="#a8121b" opacity=".45"/><path d="M30 42 C 36 27, 46 19, 58 15 C 50 21, 42 30, 36 45 Z" fill="#ff6b70" opacity=".5"/><rect x="8" y="57" width="80" height="17" rx="8.5" fill="#dcdcdc"/><rect x="8" y="55" width="80" height="15" rx="7.5" fill="#fff"/><circle cx="90" cy="35" r="9.5" fill="#dcdcdc"/><circle cx="89" cy="33.5" r="8.5" fill="#fff"/></svg></span>este, compleanni e addii al celibato</h2>
         <p>Compleanni, addii al celibato e al nubilato, serate tra amici o colleghi: scrivici su WhatsApp con il giorno e quanti siete, ti rispondiamo noi.</p>
       </div>
       <a class="btn btn-wa" href="https://wa.me/393509736066?text=Ciao%21%20Vorrei%20organizzare%20una%20festa%20alla%20Rage%20Room%20%28compleanno%20/%20addio%20al%20celibato%20o%20nubilato%29.%20Siamo%20in%20...%20persone%2C%20il%20giorno%20..." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.86 9.86 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm5.8 14.06c-.24.68-1.4 1.3-1.93 1.38-.5.08-1.12.11-1.8-.11-.42-.13-.95-.31-1.64-.6-2.89-1.25-4.78-4.15-4.93-4.34-.14-.2-1.18-1.57-1.18-3 0-1.42.75-2.12 1.02-2.41.26-.28.57-.36.76-.36h.55c.18 0 .42-.07.65.5.24.58.81 2 .88 2.15.07.15.11.32.02.51-.09.19-.14.31-.28.47-.14.16-.29.36-.42.48-.14.14-.28.29-.13.56.16.28.7 1.16 1.51 1.88 1.04.93 1.92 1.22 2.19 1.36.28.14.44.12.6-.07.16-.19.68-.79.87-1.06.18-.28.37-.23.62-.14.26.09 1.63.77 1.91.91.28.14.47.21.53.33.07.12.07.68-.17 1.36z"/></svg> Scrivici su WhatsApp</a>
