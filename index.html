@@ -1558,7 +1558,21 @@ html:not(.xmas) .booking-hat{display:none}
     renderSlots(); renderBar();
     // La sezione dei dati compare sotto, ma la pagina resta ferma sugli orari.
     dataBlock.hidden = false;
+    warmBooking();
   });
+
+  /* Mentre il cliente scrive i suoi dati, il server si prepara: così dopo
+     "Paga" il pagamento si apre prima. Una volta sola per visita. */
+  var bookingWarmed = false;
+  function warmBooking() {
+    if (bookingWarmed) return;
+    bookingWarmed = true;
+    try { fetch(API_BOOK, { method: 'GET', cache: 'no-store' }).catch(function () {}); } catch (e) {}
+  }
+  /* Prepara anche la pagina di conferma, che si apre al ritorno da Stripe. */
+  function warmConfirmation() {
+    try { fetch(API_BOOKING + '?warm=1', { cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {}
+  }
 
   /* ---------- 5: dati e pagamento ---------- */
   voucherEl.addEventListener('input', renderBar);
@@ -1584,7 +1598,9 @@ html:not(.xmas) .booking-hat{display:none}
       notes: notesEl.value.trim(), voucherCode: voucherEl.value.trim(), rulesAccepted: true
     };
     state.busy = true; submitEl.disabled = true; submitEl.textContent = 'Un attimo…';
-    function done() { state.busy = false; submitEl.disabled = false; renderBar(); }
+    // Se il server ci mette qualche secondo, il pulsante dice cosa sta succedendo.
+    var slowTimer = setTimeout(function () { if (state.busy) submitEl.textContent = 'Blocco l\'orario per te…'; }, 1500);
+    function done() { clearTimeout(slowTimer); state.busy = false; submitEl.disabled = false; renderBar(); }
     fetch(API_BOOK, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (res) { return res.json().then(function (data) { return { status: res.status, ok: res.ok, data: data }; }); })
       .then(function (r) {
@@ -1594,7 +1610,7 @@ html:not(.xmas) .booking-hat{display:none}
           if (r.status === 409) { clearTime(); loadSlots(); reveal(timeBlock); }
           return;
         }
-        if (r.data.payment && r.data.payment.url) { submitEl.textContent = 'Apro il pagamento…'; window.location.assign(r.data.payment.url); return; }
+        if (r.data.payment && r.data.payment.url) { clearTimeout(slowTimer); submitEl.textContent = 'Apro il pagamento…'; warmConfirmation(); window.location.assign(r.data.payment.url); return; }
         done();
         showConfirmed(r.data.booking, r.data.whatsappUrl, r.data.voucher);
       })

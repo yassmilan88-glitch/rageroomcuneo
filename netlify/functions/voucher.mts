@@ -4,6 +4,8 @@ import { isPaymentEnabled } from "../../lib/payments.js";
 import { createVoucherCheckout } from "../../lib/vouchers.js";
 
 function badRequest(message: string, status = 400) {
+  // Il motivo finisce nei log di Netlify, senza dati personali di chi compra.
+  console.warn(`Buono regalo rifiutato (${status}): ${message}`);
   return Response.json({ ok: false, error: message }, { status });
 }
 

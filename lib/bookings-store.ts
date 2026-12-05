@@ -126,6 +126,14 @@ export async function findByCheckoutSession(sessionId: string): Promise<BookingR
   return row;
 }
 
+/**
+ * Query minima usata per "scaldare" le funzioni prima che servano: apre la
+ * connessione al database così la richiesta vera del cliente parte già pronta.
+ */
+export async function pingDatabase(): Promise<void> {
+  await db.execute(sql`select 1`);
+}
+
 export async function findById(bookingId: number): Promise<BookingRow | undefined> {
   const [row] = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
   return row;

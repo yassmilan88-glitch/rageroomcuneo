@@ -28,6 +28,7 @@ import {
   confirmAndNotify,
   countHeldBookingsWithNote,
   heldSessionsFor,
+  pingDatabase,
   publicView,
   publicViewWithPromo,
   releaseBooking,
@@ -43,6 +44,9 @@ import {
 } from "../../lib/vouchers.js";
 
 function badRequest(message: string, status = 400) {
+  // Il motivo finisce nei log di Netlify: senza, un rifiuto non si può ricostruire.
+  // Il messaggio non contiene dati personali del cliente.
+  console.warn(`Prenotazione rifiutata (${status}): ${message}`);
   return Response.json({ ok: false, error: message }, { status });
 }
 
@@ -52,6 +56,18 @@ function badRequest(message: string, status = 400) {
  * se lo copre tutto, la prenotazione si conferma subito.
  */
 export default async (req: Request) => {
+  // Riscaldamento: il sito fa un GET quando il cliente sceglie l'orario, così
+  // quando preme "Paga" la funzione e il database sono già pronti e il
+  // pagamento si apre in un paio di secondi invece di cinque.
+  if (req.method === "GET") {
+    try {
+      await pingDatabase();
+    } catch (error) {
+      console.error("Riscaldamento database non riuscito", error);
+    }
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
   if (!BOOKING_LIVE) {
     return badRequest("Le prenotazioni online non sono ancora aperte.", 403);
   }
@@ -280,5 +296,5 @@ export default async (req: Request) => {
 
 export const config: Config = {
   path: "/api/prenota",
-  method: "POST",
+  method: ["POST", "GET"],
 };

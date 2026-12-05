@@ -1,0 +1,12 @@
+# Il sito pubblica la cartella principale del progetto, quindi senza queste
+# regole chiunque potrebbe scaricare il codice del server (prezzi, regole e
+# codici sconto compresi). Questi file servono solo alle funzioni: dall'esterno
+# rispondono "pagina non trovata". Il "!" vale anche se il file esiste.
+/lib/*                /404  404!
+/db/*                 /404  404!
+/netlify/*            /404  404!
+/node_modules/*       /404  404!
+/package.json         /404  404!
+/package-lock.json    /404  404!
+/deno.lock            /404  404!
+/drizzle.config.ts    /404  404!

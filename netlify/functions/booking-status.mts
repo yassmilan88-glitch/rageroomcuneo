@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { timingSafeEqual } from "node:crypto";
-import { findById, publicViewWithPromo } from "../../lib/bookings-store.js";
+import { findById, pingDatabase, publicViewWithPromo } from "../../lib/bookings-store.js";
 import { finalizePaidBooking } from "../../lib/finalize.js";
 import { getStripe, isPaymentEnabled } from "../../lib/payments.js";
 
@@ -19,6 +19,18 @@ function tokenMatches(expected: string, provided: string): boolean {
  */
 export default async (req: Request) => {
   const params = new URL(req.url).searchParams;
+
+  // Riscaldamento chiesto dal sito un attimo prima di aprire Stripe: al ritorno
+  // dal pagamento la conferma compare subito invece di dopo qualche secondo.
+  if (params.get("warm") === "1") {
+    try {
+      await pingDatabase();
+    } catch (error) {
+      console.error("Riscaldamento database non riuscito", error);
+    }
+    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+  }
+
   const id = Number(params.get("id"));
   const token = params.get("token") || "";
 
