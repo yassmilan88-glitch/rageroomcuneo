@@ -28,7 +28,10 @@ const HEADERS = {
 export default async () => {
   if (!isPaymentEnabled()) return Response.json({ show: false }, { headers: HEADERS });
   try {
-    const count = (await countSoldVouchers()) + SOLD_OUTSIDE_SITE;
+    const onSite = await countSoldVouchers();
+    const count = onSite + SOLD_OUTSIDE_SITE;
+    // Solo nei log di Netlify, per controllo: il numero esatto anche sotto la soglia.
+    console.log(`Buoni venduti: ${onSite} sul sito + ${SOLD_OUTSIDE_SITE} fuori dal sito = ${count}`);
     if (count < MIN_TO_SHOW) return Response.json({ show: false }, { headers: HEADERS });
     return Response.json({ show: true, count }, { headers: HEADERS });
   } catch (error) {
