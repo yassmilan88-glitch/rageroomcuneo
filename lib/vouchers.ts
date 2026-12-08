@@ -376,3 +376,35 @@ export async function markVoucherRedeemed(voucher: Voucher, label: string): Prom
 export async function unmarkVoucherRedeemed(voucher: Voucher): Promise<void> {
   await getStripe().paymentIntents.update(voucher.paymentIntentId, { metadata: { voucher_redeemed: "" } });
 }
+
+/* ------------------------------------------------------------------ */
+/* Quanti buoni sono stati venduti (numero vero, letto da Stripe)      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Conta i buoni regalo pagati davvero sul sito: PaymentIntent con
+ * `kind = voucher` andati a buon fine, esclusi quelli rimborsati per intero
+ * (prove, annulli).
+ */
+export async function countSoldVouchers(): Promise<number> {
+  const stripe = getStripe();
+  let count = 0;
+  let page: string | undefined;
+  // Al massimo 20 pagine da 100: ben oltre i buoni di una stagione.
+  for (let i = 0; i < 20; i++) {
+    const result = await stripe.paymentIntents.search({
+      query: `metadata['kind']:'voucher' AND status:'succeeded'`,
+      limit: 100,
+      expand: ["data.latest_charge"],
+      ...(page ? { page } : {}),
+    });
+    for (const pi of result.data) {
+      const charge = pi.latest_charge;
+      const refunded = typeof charge === "object" && charge !== null && charge.refunded;
+      if (!refunded) count++;
+    }
+    if (!result.has_more || !result.next_page) break;
+    page = result.next_page;
+  }
+  return count;
+}
