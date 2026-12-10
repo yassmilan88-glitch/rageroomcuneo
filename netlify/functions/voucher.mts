@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { getPackage, isValidExtras } from "../../lib/booking.js";
 import { isPaymentEnabled } from "../../lib/payments.js";
-import { createVoucherCheckout } from "../../lib/vouchers.js";
+import { VOUCHER_MAX_PEOPLE, createVoucherCheckout } from "../../lib/vouchers.js";
 
 function badRequest(message: string, status = 400) {
   // Il motivo finisce nei log di Netlify, senza dati personali di chi compra.
@@ -30,8 +30,8 @@ export default async (req: Request) => {
   if (!pkg) return badRequest("Scegli il pacchetto da regalare.");
 
   const people = Number(payload.people);
-  if (!Number.isInteger(people) || people < 1 || people > 5) {
-    return badRequest("Il buono vale da 1 a 5 persone.");
+  if (!Number.isInteger(people) || people < 1 || people > VOUCHER_MAX_PEOPLE) {
+    return badRequest(`Il buono vale da 1 a ${VOUCHER_MAX_PEOPLE} persone.`);
   }
 
   const extras = { minutes: Number(payload.extraMinutes ?? 0), big: Number(payload.extraBig ?? 0) };

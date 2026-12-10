@@ -216,6 +216,11 @@ export function candidateRoomsFor(people: number): RoomId[] {
 export const DEFAULT_PACKAGE: PackageId = "base";
 /** Il prezzo a testa scende di 5 € per ogni persona in più (Plus: 40, 35, 30, 25, 20 € a testa). */
 export const GROUP_STEP_CENTS = 500;
+/**
+ * Il prezzo a testa scende fino a 5 persone, poi resta fermo. Oltre 5 si va
+ * solo con il buono regalo (fino a 20): es. Plus 20 € a testa da 5 in su.
+ */
+export const GROUP_PRICE_MAX_PEOPLE = 5;
 /** Extra a tendina in prenotazione: minuti in più e oggetti grandi in più. */
 /** Tempo in più: minuti → prezzo in centesimi (per sessione, non a persona). */
 export const EXTRA_MINUTES_PRICES: Record<number, number> = { 5: 1000, 10: 2000, 15: 1200, 20: 1500, 60: 5000 };
@@ -280,7 +285,7 @@ export function depositCentsFor(people: number): number {
 export function perPersonCentsFor(packageId: string, people: number): number {
   const pkg = getPackage(packageId);
   if (!pkg || !Number.isInteger(people) || people < 1) return 0;
-  return pkg.priceCents - (pkg.groupStepCents ?? GROUP_STEP_CENTS) * (people - 1);
+  return pkg.priceCents - (pkg.groupStepCents ?? GROUP_STEP_CENTS) * (Math.min(people, GROUP_PRICE_MAX_PEOPLE) - 1);
 }
 
 /** Prezzo della sessione, in centesimi: prezzo a testa per il numero di persone. */

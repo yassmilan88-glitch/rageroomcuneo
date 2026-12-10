@@ -10,6 +10,7 @@
 import { randomInt } from "node:crypto";
 import type Stripe from "stripe";
 import {
+  MAX_PEOPLE,
   VENUE_AREA,
   formatDateIt,
   formatEuro,
@@ -36,6 +37,17 @@ import { getStripe } from "./payments.js";
 
 /** Il buono vale 12 mesi dall'acquisto. */
 export const VOUCHER_VALID_MONTHS = 12;
+
+/**
+ * Con il buono regalo si arriva fino a 20 persone (la prenotazione normale si
+ * ferma a MAX_PEOPLE). Un buono per più di MAX_PEOPLE persone non si usa online:
+ * si prenota su WhatsApp e si organizzano insieme giorno e orari.
+ */
+export const VOUCHER_MAX_PEOPLE = 20;
+
+export function isGroupVoucher(voucher: Pick<Voucher, "people">): boolean {
+  return voucher.people > MAX_PEOPLE;
+}
 
 /** Lettere e numeri senza quelli che si confondono (0/O, 1/I/L). */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -132,6 +144,7 @@ export function voucherPublicView(voucher: Voucher) {
     buyerName: voucher.buyerName,
     message: voucher.message,
     expiresLabel: formatDateIt(voucher.expiresOn),
+    bookOnWhatsApp: isGroupVoucher(voucher),
   };
 }
 
@@ -222,6 +235,10 @@ export function voucherEmailHtml(voucher: Voucher): string {
     ? `<tr><td style="padding:14px 0 0;font-family:${FONT};font-size:16px;line-height:1.5;font-style:italic;color:${C.text};">“${escapeHtml(voucher.message)}”</td></tr>`
     : "";
   const from = voucher.buyerName ? `, da parte di <strong>${escapeHtml(voucher.buyerName)}</strong>` : "";
+  const howToUse = isGroupVoucher(voucher)
+    ? `Il buono è per un gruppo di ${voucher.people} persone: per prenotare si scrive su <a href="https://wa.me/${OWNER_WHATSAPP}" style="color:${C.yellow};text-decoration:none;">WhatsApp al 350 973 6066</a> indicando il codice, e si organizzano insieme giorno e orari.`
+    : `Si prenota su <a href="https://rageroomcuneo.it/#prenota" style="color:${C.yellow};text-decoration:none;">rageroomcuneo.it</a> scegliendo pacchetto, persone, eventuali extra indicati sul buono, giorno e orario, e si scrive il codice nel campo del buono regalo.
+      Se il buono copre tutto non si paga nulla; con un pacchetto più grande o più persone la differenza si paga online al momento della prenotazione.`;
   return `${emailDocumentStart("Il tuo buono regalo")}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.panel}" style="max-width:560px;background:${C.panel};border:1px solid ${C.line};border-radius:16px;overflow:hidden;">
     <tr><td style="height:8px;line-height:8px;font-size:0;background:${C.yellow};">&nbsp;</td></tr>
@@ -264,8 +281,7 @@ export function voucherEmailHtml(voucher: Voucher): string {
 
     <tr><td style="padding:0 28px 22px;font-family:${FONT};font-size:14px;line-height:1.6;color:#d8d5cc;">
       <strong style="color:${C.text};text-transform:uppercase;font-size:12px;letter-spacing:1px;">Come si usa</strong><br>
-      Si prenota su <a href="https://rageroomcuneo.it/#prenota" style="color:${C.yellow};text-decoration:none;">rageroomcuneo.it</a> scegliendo pacchetto, persone, eventuali extra indicati sul buono, giorno e orario, e si scrive il codice nel campo del buono regalo.
-      Se il buono copre tutto non si paga nulla; con un pacchetto più grande o più persone la differenza si paga online al momento della prenotazione.<br>
+      ${howToUse}<br>
       📍 ${escapeHtml(VENUE_AREA)}
     </td></tr>
 
@@ -287,6 +303,7 @@ function voucherOwnerText(voucher: Voucher): string {
     `Scade il ${formatDateIt(voucher.expiresOn)}`,
   ];
   if (voucher.message) lines.push(`Dedica: ${voucher.message}`);
+  if (isGroupVoucher(voucher)) lines.push(`👥 Gruppo oltre ${MAX_PEOPLE}: ti scriveranno su WhatsApp per fissare giorno e orari.`);
   return lines.join("\n");
 }
 
@@ -350,6 +367,9 @@ export async function findVoucher(code: string): Promise<Voucher | null> {
 /** Motivo per cui il buono non si può usare per questa prenotazione, oppure null. */
 export function voucherRejectionReason(voucher: Voucher, slotDate: string): string | null {
   if (voucher.redeemed) return "Questo buono è già stato usato. Per dubbi scrivici su WhatsApp.";
+  if (isGroupVoucher(voucher)) {
+    return `Questo buono è per un gruppo di ${voucher.people} persone: per prenotare scrivici su WhatsApp al 350 973 6066 con il codice e fissiamo insieme giorno e orari.`;
+  }
   if (slotDate > voucher.expiresOn) {
     return `Questo buono vale fino al ${formatDateIt(voucher.expiresOn)}: scegli una data entro la scadenza.`;
   }
