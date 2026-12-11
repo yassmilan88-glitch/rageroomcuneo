@@ -37,6 +37,7 @@ import { OWNER_WHATSAPP } from "../../lib/notify.js";
 import { createBookingCheckout, isPaymentEnabled } from "../../lib/payments.js";
 import {
   type Voucher,
+  countPaidVouchersWithDiscount,
   findVoucher,
   markVoucherRedeemed,
   normalizeVoucherCode,
@@ -124,7 +125,10 @@ export default async (req: Request) => {
     }
     try {
       const used = await countHeldBookingsWithNote(discountNoteMarker(discount.code));
-      if (used >= discount.maxUses) return badRequest(`Il codice ${discount.code} è già stato usato.`);
+      // Contano anche i buoni regalo comprati con lo stesso codice.
+      const usedOnVouchers =
+        used < discount.maxUses && isPaymentEnabled() ? await countPaidVouchersWithDiscount(discount.code, discount.maxUses) : 0;
+      if (used + usedOnVouchers >= discount.maxUses) return badRequest(`Il codice ${discount.code} è già stato usato.`);
     } catch (error) {
       console.error("Errore verifica codice sconto", error);
       return badRequest("Non riesco a verificare il codice adesso. Riprova tra poco o scrivici su WhatsApp.", 503);

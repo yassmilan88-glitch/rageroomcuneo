@@ -12,6 +12,7 @@ import type Stripe from "stripe";
 import {
   MAX_PEOPLE,
   VENUE_AREA,
+  discountedCents,
   formatDateIt,
   formatEuro,
   getPackage,
@@ -82,7 +83,12 @@ export interface Voucher {
   minutes: number;
   contents: string;
   people: number;
+  /** Valore del buono: quello che copre in prenotazione (prezzo pieno, anche se pagato con uno sconto). */
   valueCents: number;
+  /** Quanto è stato incassato: meno del valore se all'acquisto è stato usato un codice sconto. */
+  paidCents: number;
+  /** Codice sconto usato per comprare il buono, se c'è (es. NATALE20 −20%). */
+  discountLabel: string;
   buyerName: string;
   buyerEmail: string;
   recipientName: string;
@@ -110,6 +116,7 @@ export function voucherFromPaymentIntent(pi: Stripe.PaymentIntent): Voucher | nu
   const pkg = getPackage(meta.package || "");
   const extras = { minutes: Number(meta.extra_minutes) || 0, big: Number(meta.extra_big) || 0 };
   const purchased = new Date(pi.created * 1000);
+  const paidCents = pi.amount_received || pi.amount;
   return {
     code: meta.voucher_code,
     packageId: pkg?.id ?? meta.package ?? "",
@@ -117,7 +124,10 @@ export function voucherFromPaymentIntent(pi: Stripe.PaymentIntent): Voucher | nu
     minutes: (pkg?.minutes ?? 15) + extras.minutes,
     contents: [pkg ? packageContentsFor(pkg, Number(meta.people) || 1) : "", extrasLabel(extras)].filter(Boolean).join(" · "),
     people: Number(meta.people) || 1,
-    valueCents: pi.amount_received || pi.amount,
+    // Buoni comprati con un codice sconto: il valore pieno è nei metadati.
+    valueCents: Number(meta.value_cents) || paidCents,
+    paidCents,
+    discountLabel: meta.discount_code ? `${meta.discount_code} −${meta.discount_percent}%` : "",
     buyerName: meta.buyer_name || "",
     buyerEmail: meta.buyer_email || pi.receipt_email || "",
     recipientName: meta.recipient_name || "",
@@ -158,6 +168,8 @@ function voucherPeopleLabel(voucher: Voucher): string {
 
 export interface VoucherPurchase {
   extras: Extras;
+  /** Codice sconto già verificato: si paga meno, ma il buono vale il prezzo pieno. */
+  discount?: { code: string; percent: number };
   buyerPhone?: string;
   pkg: Package;
   people: number;
@@ -175,7 +187,9 @@ export function voucherPriceCents(pkg: Package, people: number): number {
 export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<{ url: string; code: string }> {
   const stripe = getStripe();
   const code = generateVoucherCode();
-  const amount = totalCentsFor(purchase.pkg.id, purchase.people, purchase.extras);
+  const fullCents = totalCentsFor(purchase.pkg.id, purchase.people, purchase.extras);
+  const discount = purchase.discount;
+  const amount = discount ? discountedCents(fullCents, discount.percent) : fullCents;
   const people = purchase.people;
 
   // Stripe accetta metadati fino a 500 caratteri per valore.
@@ -191,6 +205,8 @@ export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<
     buyer_email: purchase.buyerEmail.slice(0, 200),
     recipient_name: purchase.recipientName.slice(0, 80),
     message: purchase.message.slice(0, 300),
+    value_cents: String(fullCents),
+    ...(discount ? { discount_code: discount.code, discount_percent: String(discount.percent) } : {}),
   };
 
   const peopleText = people === 1 ? "1 persona" : `${people} persone`;
@@ -207,7 +223,7 @@ export async function createVoucherCheckout(purchase: VoucherPurchase): Promise<
           unit_amount: amount,
           product_data: {
             name: `Buono regalo Pacchetto ${purchase.pkg.name} — Rage Room Cuneo`,
-            description: `${purchase.pkg.minutes} minuti, ${packageContentsFor(purchase.pkg, purchase.people)}, ${peopleText}${purchase.extras.minutes || purchase.extras.big ? " · " + extrasLabel(purchase.extras) : ""}. Per ${purchase.recipientName}. Valido ${VOUCHER_VALID_MONTHS} mesi.`,
+            description: `${purchase.pkg.minutes} minuti, ${packageContentsFor(purchase.pkg, purchase.people)}, ${peopleText}${purchase.extras.minutes || purchase.extras.big ? " · " + extrasLabel(purchase.extras) : ""}. Per ${purchase.recipientName}. Valido ${VOUCHER_VALID_MONTHS} mesi.${discount ? ` Codice ${discount.code}: −${discount.percent}% (valore del buono ${formatEuro(fullCents)}).` : ""}`,
           },
         },
       },
@@ -297,7 +313,8 @@ ${EMAIL_DOCUMENT_END}`;
 function voucherOwnerText(voucher: Voucher): string {
   const lines = [
     `🎁 Nuovo buono regalo ${voucher.code}`,
-    `${voucher.packageName} · ${voucherPeopleLabel(voucher)} · ${formatEuro(voucher.valueCents)} incassati`,
+    `${voucher.packageName} · ${voucherPeopleLabel(voucher)} · ${formatEuro(voucher.paidCents)} incassati` +
+      (voucher.discountLabel ? ` (codice ${voucher.discountLabel}, valore del buono ${formatEuro(voucher.valueCents)})` : ""),
     `Comprato da: ${voucher.buyerName} (${voucher.buyerEmail})`,
     `Per: ${voucher.recipientName}`,
     `Scade il ${formatDateIt(voucher.expiresOn)}`,
@@ -335,7 +352,7 @@ export async function deliverVoucher(session: Stripe.Checkout.Session): Promise<
     ),
     sendEmail(
       COMPANY_EMAIL,
-      `Buono regalo venduto — ${voucher.code} (${formatEuro(voucher.valueCents)})`,
+      `Buono regalo venduto — ${voucher.code} (${formatEuro(voucher.paidCents)})`,
       `<pre style="font-family:Helvetica,Arial,sans-serif;font-size:15px;">${escapeHtml(voucherOwnerText(voucher))}</pre>`,
       voucher.buyerEmail,
     ),
@@ -350,6 +367,27 @@ export async function deliverVoucher(session: Stripe.Checkout.Session): Promise<
 /* ------------------------------------------------------------------ */
 /* Uso del buono in prenotazione                                       */
 /* ------------------------------------------------------------------ */
+
+/**
+ * Quanti buoni pagati sono stati comprati con questo codice sconto (si ferma a
+ * `cap`). Serve per i codici con un numero massimo di utilizzi.
+ */
+export async function countPaidVouchersWithDiscount(discountCode: string, cap: number): Promise<number> {
+  // I codici sconto sono quelli fissi in lib/booking.ts: solo lettere, numeri e trattini.
+  if (!/^[A-Z0-9-]+$/.test(discountCode)) return 0;
+  let found = 0;
+  let page: string | undefined;
+  do {
+    const result = await getStripe().paymentIntents.search({
+      query: `metadata['discount_code']:'${discountCode}' AND status:'succeeded'`,
+      limit: 100,
+      ...(page ? { page } : {}),
+    });
+    found += result.data.length;
+    page = result.has_more && result.next_page ? result.next_page : undefined;
+  } while (page && found < cap);
+  return found;
+}
 
 /** Cerca un buono pagato a partire dal codice. */
 export async function findVoucher(code: string): Promise<Voucher | null> {
