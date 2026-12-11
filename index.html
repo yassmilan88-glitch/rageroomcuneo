@@ -869,6 +869,13 @@ html:not(.xmas) .booking-hat{display:none}
             <label for="gfRecipient">A chi lo regali</label>
             <input id="gfRecipient" type="text" autocomplete="off" placeholder="Nome di chi riceve il regalo" required>
           </div>
+          <details class="bk-more full" id="gfMore">
+            <summary>Hai un codice sconto?</summary>
+            <div class="field">
+              <label for="gfDiscount">Codice sconto</label>
+              <input id="gfDiscount" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="Scrivi il codice">
+            </div>
+          </details>
           <details class="bk-more full">
             <summary>Aggiungi un messaggio</summary>
             <div class="field">
@@ -1215,7 +1222,7 @@ html:not(.xmas) .booking-hat{display:none}
   var errEl = $('bkError'), submitEl = $('bkSubmit'), formEl = $('bkForm');
   var nameEl = $('bkName'), phoneEl = $('bkPhone'), emailEl = $('bkEmail'), notesEl = $('bkNotes'), voucherEl = $('bkVoucher');
   var giftBtn = $('bkGift'), giftBlock = $('bkGiftBlock'), extrasEl = $('bwExtras');
-  var gfBuyer = $('gfBuyer'), gfEmail = $('gfEmail'), gfRecipient = $('gfRecipient'), gfMessage = $('gfMessage');
+  var gfBuyer = $('gfBuyer'), gfEmail = $('gfEmail'), gfRecipient = $('gfRecipient'), gfMessage = $('gfMessage'), gfDiscount = $('gfDiscount');
 
   function euro(cents) { var v = cents / 100; return '€' + (v % 1 ? v.toFixed(2).replace('.', ',') : String(v)); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
@@ -1264,8 +1271,10 @@ html:not(.xmas) .booking-hat{display:none}
     $('bwTotal').textContent = euro(total());
     var who = state.people + (state.people === 1 ? ' persona' : ' persone');
     if (state.gift) {
-      $('bwSum').textContent = 'Buono regalo · ' + PACKAGES[state.pkg].name + ' · ' + who + (extrasText() ? ' · ' + extrasText() : '');
-      if (!state.busy) submitEl.textContent = 'Paga ' + euro(total());
+      // Con un codice sconto il totale scontato si vede nella pagina di pagamento; il buono vale comunque il prezzo pieno.
+      var giftCode = gfDiscount.value.trim();
+      $('bwSum').textContent = 'Buono regalo · ' + PACKAGES[state.pkg].name + ' · ' + who + (extrasText() ? ' · ' + extrasText() : '') + (giftCode ? ' · sconto applicato al pagamento' : '');
+      if (!state.busy) submitEl.textContent = giftCode ? 'Vai al pagamento' : 'Paga ' + euro(total());
       return;
     }
     var parts = [PACKAGES[state.pkg].name, who];
@@ -1619,6 +1628,7 @@ html:not(.xmas) .booking-hat{display:none}
 
   /* ---------- 5: dati e pagamento ---------- */
   voucherEl.addEventListener('input', renderBar);
+  gfDiscount.addEventListener('input', renderBar);
   formEl.addEventListener('submit', function (ev) { ev.preventDefault(); submit(); });
   submitEl.addEventListener('click', submit);
 
@@ -1671,7 +1681,7 @@ html:not(.xmas) .booking-hat{display:none}
     state.busy = true; submitEl.disabled = true; submitEl.textContent = 'Apro il pagamento…';
     fetch('/api/buono', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ package: state.pkg, people: state.people, extraMinutes: state.minutes, extraBig: state.big, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), buyerPhone: giftPhone.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim() })
+      body: JSON.stringify({ package: state.pkg, people: state.people, extraMinutes: state.minutes, extraBig: state.big, buyerName: gfBuyer.value.trim(), buyerEmail: gfEmail.value.trim(), buyerPhone: giftPhone.value.trim(), recipientName: gfRecipient.value.trim(), message: gfMessage.value.trim(), discountCode: gfDiscount.value.trim() })
     })
       .then(function (res) { return res.json().then(function (data) { return { ok: res.ok, data: data }; }); })
       .then(function (r) {

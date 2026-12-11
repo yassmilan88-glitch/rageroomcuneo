@@ -1,7 +1,13 @@
 import type { Config } from "@netlify/functions";
-import { getPackage, isValidExtras } from "../../lib/booking.js";
+import { discountNoteMarker, findDiscountCode, getPackage, isValidExtras, nowInTimezone } from "../../lib/booking.js";
+import { countHeldBookingsWithNote } from "../../lib/bookings-store.js";
 import { isPaymentEnabled } from "../../lib/payments.js";
-import { VOUCHER_MAX_PEOPLE, createVoucherCheckout } from "../../lib/vouchers.js";
+import {
+  VOUCHER_MAX_PEOPLE,
+  countPaidVouchersWithDiscount,
+  createVoucherCheckout,
+  normalizeVoucherCode,
+} from "../../lib/vouchers.js";
 
 function badRequest(message: string, status = 400) {
   // Il motivo finisce nei log di Netlify, senza dati personali di chi compra.
@@ -52,6 +58,34 @@ export default async (req: Request) => {
   }
   if (recipientName.length < 1 || recipientName.length > 80) return badRequest("Scrivi il nome di chi riceve il regalo.");
 
+  // Codice sconto (es. NATALE20): si paga meno, il buono vale comunque il prezzo pieno.
+  // Il periodo del codice riguarda le sessioni: per il buono conta solo che non sia scaduto.
+  const codeInput = asText(payload.discountCode);
+  const discount = codeInput ? findDiscountCode(codeInput) : null;
+  if (codeInput && !discount) {
+    return badRequest(
+      normalizeVoucherCode(codeInput)
+        ? "Un buono regalo non si può usare per comprarne un altro: si usa per prenotare la sessione."
+        : "Codice sconto non valido. Controllalo o scrivici su WhatsApp.",
+    );
+  }
+  if (discount) {
+    if (discount.people && people !== discount.people) {
+      return badRequest(`Il codice ${discount.code} vale solo per ${discount.people} persone.`);
+    }
+    if (discount.validTo && nowInTimezone().date > discount.validTo) {
+      return badRequest(`Il codice ${discount.code} è scaduto.`);
+    }
+    try {
+      const used = await countHeldBookingsWithNote(discountNoteMarker(discount.code));
+      const usedOnVouchers = used < discount.maxUses ? await countPaidVouchersWithDiscount(discount.code, discount.maxUses) : 0;
+      if (used + usedOnVouchers >= discount.maxUses) return badRequest(`Il codice ${discount.code} è già stato usato.`);
+    } catch (error) {
+      console.error("Errore verifica codice sconto (buono)", error);
+      return badRequest("Non riesco a verificare il codice adesso. Riprova tra poco o scrivici su WhatsApp.", 503);
+    }
+  }
+
   try {
     const checkout = await createVoucherCheckout({
       pkg,
@@ -62,6 +96,7 @@ export default async (req: Request) => {
       buyerPhone,
       recipientName,
       message,
+      ...(discount ? { discount: { code: discount.code, percent: discount.percent } } : {}),
       origin: new URL(req.url).origin || process.env.URL || "",
     });
     return Response.json({ ok: true, payment: { url: checkout.url } }, { status: 201 });
