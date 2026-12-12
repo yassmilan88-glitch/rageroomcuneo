@@ -101,7 +101,7 @@ export default async (req: Request) => {
   }
   if (!pkg) return badRequest("Scegli il pacchetto: Light, Plus, Pro o Ultra.");
   if (!isValidExtras(extras)) return badRequest("Extra non validi.");
-  // Durata della sessione: con 10 minuti prima e 20 dopo decide se l'orario è libero.
+  // Durata della sessione: decide se l'orario è libero.
   const sessionMinutes = pkg.minutes + extras.minutes;
   if (isReservedSlot(date, time, sessionMinutes)) {
     return badRequest(`Alle ${time} è già occupato. Scegli un altro orario.`, 409);
@@ -175,7 +175,7 @@ export default async (req: Request) => {
   let blockedByMargins = false;
   try {
     for (const roomId of candidateRoomsFor(people)) {
-      // La stanza deve restare libera anche 10 minuti prima e 20 minuti dopo la sessione.
+      // La stanza deve essere libera per tutta la durata della sessione.
       const before = await heldSessionsFor(date, roomId);
       if (overlapsAny(time, sessionMinutes, before.filter((other) => other.time !== time))) {
         blockedByMargins = true;

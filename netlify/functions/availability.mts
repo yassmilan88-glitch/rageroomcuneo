@@ -100,7 +100,7 @@ export default async (req: Request) => {
       console.error("Errore lettura disponibilità del mese", error);
       return Response.json({ ...base, error: "Disponibilità non leggibile ora." }, { status: 503 });
     }
-    // Prenotazioni per giorno e stanza: ognuna occupa anche 10 minuti prima e 20 dopo.
+    // Prenotazioni per giorno e stanza: ognuna occupa la stanza per la durata della sessione.
     const held = new Map<string, HeldSession[]>();
     for (const row of rows) {
       const key = `${row.slotDate}|${row.room}`;

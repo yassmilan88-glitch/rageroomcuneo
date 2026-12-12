@@ -5,19 +5,19 @@
  */
 
 /**
- * Le sessioni durano 15 minuti (Light 10 minuti). Ogni prenotazione tiene la
- * stanza impegnata anche 10 minuti prima e 20 minuti dopo, per accoglienza,
- * vestizione, pulizia e ricarica della stanza.
+ * Le sessioni durano 15 minuti (Light 10 minuti). Nessun margine prima o dopo:
+ * la stanza è occupata solo per la durata della sessione, quindi le prenotazioni
+ * possono stare una dopo l'altra (es. 20:00 e 20:15). Regola dei 10 min prima e
+ * 20 min dopo tolta il 12 dic 2026.
  */
 export const SESSION_MINUTES = 15;
-/** Minuti in cui la stanza resta impegnata prima (accoglienza, vestizione) e dopo (pulizia) ogni sessione. */
-export const BUFFER_BEFORE_MINUTES = 10;
-export const BUFFER_AFTER_MINUTES = 20;
+/** Minuti in cui la stanza resta impegnata prima e dopo ogni sessione: nessuno. */
+export const BUFFER_BEFORE_MINUTES = 0;
+export const BUFFER_AFTER_MINUTES = 0;
 export const TURNAROUND_MINUTES = BUFFER_BEFORE_MINUTES + BUFFER_AFTER_MINUTES;
 /**
- * Gli orari di inizio si propongono ogni 15 minuti. Sono le prenotazioni a
- * togliere gli orari vicini: ogni prenotazione occupa la stanza da 10 minuti
- * prima a 20 minuti dopo la sessione.
+ * Gli orari di inizio si propongono ogni 15 minuti. Una prenotazione toglie
+ * solo gli orari che si sovrappongono alla sessione (minuti extra compresi).
  */
 export const SLOT_STEP_MINUTES = 15;
 
@@ -107,7 +107,7 @@ export function bookingMinutes(packageId: string, extraMinutes = 0): number {
   return (getPackage(packageId)?.minutes ?? SESSION_MINUTES) + (extraMinutes || 0);
 }
 
-/** Minuti in cui la stanza è impegnata: da 10 minuti prima dell'inizio a 20 minuti dopo la fine. */
+/** Minuti in cui la stanza è impegnata: dall'inizio alla fine della sessione (più gli eventuali margini). */
 export function busyRange(time: string, minutes: number): [number, number] | null {
   const start = minutesFromTime(time);
   if (start === null) return null;
